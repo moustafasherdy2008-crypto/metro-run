@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1026" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="جري المترو" />
+<meta name="format-detection" content="telephone=no" />
+<title>جري المترو</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<canvas id="game" aria-hidden="true"></canvas>
+
+<!-- ================= HUD ================= -->
+<div class="hud" id="hud">
+  <div class="hud-top">
+    <div class="pill score-pill">
+      <span class="pill-label">النتيجة</span>
+      <span class="pill-value" id="scoreValue">0</span>
+    </div>
+    <div class="pill coin-pill">
+      <span class="coin-ico" aria-hidden="true"><i></i></span>
+      <span class="pill-value" id="coinValue">0</span>
+    </div>
+  </div>
+
+  <button class="icon-btn" id="muteBtn" type="button" aria-label="الصوت" aria-pressed="false">
+    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/>
+      <path d="M15.4 8.6a4.6 4.6 0 0 1 0 6.8M17.9 6.1a8 8 0 0 1 0 11.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/>
+      <path d="M16 9.6l4.4 4.8M20.4 9.6L16 14.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+
+<!-- ================= MENU ================= -->
+<div class="screen show" id="menuScreen">
+  <div class="card menu-card">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <defs>
+          <linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd166"/>
+            <stop offset="1" stop-color="#ff7a2f"/>
+          </linearGradient>
+        </defs>
+        <rect x="8" y="12" width="48" height="34" rx="9" fill="url(#mkG)"/>
+        <rect x="14" y="18" width="14" height="11" rx="3" fill="#0b1026" opacity=".82"/>
+        <rect x="36" y="18" width="14" height="11" rx="3" fill="#0b1026" opacity=".82"/>
+        <rect x="14" y="34" width="36" height="5" rx="2.5" fill="#0b1026" opacity=".55"/>
+        <circle cx="19" cy="52" r="4.5" fill="#0b1026"/>
+        <circle cx="45" cy="52" r="4.5" fill="#0b1026"/>
+      </svg>
+    </div>
+    <h1>جري المترو</h1>
+    <p class="tag">اجري في المحطة، اجمع العملات، وابعد عن القطرات</p>
+
+    <div class="best-row">
+      <span class="best-label">أفضل نتيجة</span>
+      <span class="best-value" id="menuBest">0</span>
+    </div>
+
+    <button class="btn primary" id="playBtn" type="button">ابدأ اللعب</button>
+
+    <ul class="hints">
+      <li><span class="hint-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M7 12h10M7 12l3.2-3.2M7 12l3.2 3.2M17 12l-3.2-3.2M17 12l-3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>اسحب يمين أو شمال لتغيير الحارة</li>
+      <li><span class="hint-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 19V6M12 6l-4 4M12 6l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>اسحب لفوق عشان تنط</li>
+      <li><span class="hint-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 5v13M12 18l-4-4M12 18l4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>اسحب لتحت عشان تنزلق</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= PAUSE ================= -->
+<div class="screen" id="pauseScreen">
+  <div class="card small">
+    <h2>وقفة</h2>
+    <p class="tag">خد نفسك، المحطة مستنياك</p>
+    <button class="btn primary" id="resumeBtn" type="button">كمّل</button>
+    <button class="btn ghost" id="quitBtn" type="button">ارجع للقائمة</button>
+  </div>
+</div>
+
+<!-- ================= GAME OVER ================= -->
+<div class="screen" id="overScreen">
+  <div class="card over-card">
+    <div class="over-badge" id="overBadge">خبطت!</div>
+    <div class="score-big" id="overScore">0</div>
+    <div class="score-cap">نتيجتك</div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-label">أفضل نتيجة</span>
+        <span class="stat-value" id="overBest">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">عملات</span>
+        <span class="stat-value" id="overCoins">0</span>
+      </div>
+    </div>
+
+    <div class="record" id="recordTag" hidden>رقم قياسي جديد</div>
+
+    <button class="btn primary" id="againBtn" type="button">العب تاني</button>
+    <button class="btn ghost" id="menuBtn" type="button">القائمة</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script src="game.js"></script>
+</body>
+</html>
