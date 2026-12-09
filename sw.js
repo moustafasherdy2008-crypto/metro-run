@@ -1,5 +1,5 @@
 /* جري المترو — offline cache */
-const CACHE = 'metro-run-v3';
+const CACHE = 'metro-run-v4';
 const ASSETS = [
   './',
   './index.html',
