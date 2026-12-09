@@ -17,6 +17,10 @@
 </head>
 <body>
 
+<div class="splash" id="splash" aria-hidden="true">
+  <img src="img/logo-full.jpg" alt="" width="720" height="720" decoding="async" />
+</div>
+
 <canvas id="game" aria-hidden="true"></canvas>
 
 <!-- ================= HUD ================= -->
@@ -47,23 +51,10 @@
 <!-- ================= MENU ================= -->
 <div class="screen show" id="menuScreen">
   <div class="card menu-card">
-    <div class="mark" aria-hidden="true">
-      <svg viewBox="0 0 64 64">
-        <defs>
-          <linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffd166"/>
-            <stop offset="1" stop-color="#ff7a2f"/>
-          </linearGradient>
-        </defs>
-        <rect x="8" y="12" width="48" height="34" rx="9" fill="url(#mkG)"/>
-        <rect x="14" y="18" width="14" height="11" rx="3" fill="#0b1026" opacity=".82"/>
-        <rect x="36" y="18" width="14" height="11" rx="3" fill="#0b1026" opacity=".82"/>
-        <rect x="14" y="34" width="36" height="5" rx="2.5" fill="#0b1026" opacity=".55"/>
-        <circle cx="19" cy="52" r="4.5" fill="#0b1026"/>
-        <circle cx="45" cy="52" r="4.5" fill="#0b1026"/>
-      </svg>
+    <div class="hero">
+      <img src="img/logo-full.jpg" alt="جري المترو" width="720" height="720" />
     </div>
-    <h1>جري المترو</h1>
+    <h1 class="sr-only">جري المترو</h1>
     <p class="tag">اجري في المحطة، اجمع العملات، وابعد عن القطرات</p>
 
     <div class="best-row">
