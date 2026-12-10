@@ -108,8 +108,16 @@
       src.stop(t0 + dur + 0.03);
     },
     coin() {
-      this.tone(1245, 0.075, { type: 'triangle', gain: 0.15 });
-      this.tone(1865, 0.1, { type: 'triangle', gain: 0.11, delay: 0.055 });
+      if (!this.ctx || this.muted) return;
+      // a bright chime that steps up while he keeps collecting in one go
+      const now = this.ctx.currentTime;
+      if (now - (this._lastCoin == null ? -9 : this._lastCoin) > 1.1) this._coinN = 0;
+      else this._coinN = Math.min((this._coinN || 0) + 1, 7);
+      this._lastCoin = now;
+      const semi = Math.pow(2, (this._coinN || 0) / 12);
+      this.tone(1180 * semi, 0.085, { type: 'triangle', gain: 0.17 });
+      this.tone(1770 * semi, 0.11, { type: 'triangle', gain: 0.12, delay: 0.05 });
+      this.tone(2360 * semi, 0.17, { type: 'sine', gain: 0.075, delay: 0.055 });
     },
     jump() {
       this.noise(0.15, { gain: 0.09, f0: 520, f1: 2100, q: 0.9 });
@@ -124,8 +132,17 @@
       this.tone(430, 0.045, { type: 'square', gain: 0.045 });
     },
     crash() {
-      this.noise(0.5, { gain: 0.3, f0: 1000, f1: 55, q: 0.6 });
-      this.tone(130, 0.42, { type: 'sawtooth', gain: 0.16, to: 42 });
+      this.noise(0.55, { gain: 0.34, f0: 1500, f1: 48, q: 0.55 });
+      this.noise(0.14, { gain: 0.22, f0: 3400, f1: 900, q: 1.3 });
+      this.tone(150, 0.5, { type: 'sawtooth', gain: 0.2, to: 34 });
+      this.tone(74, 0.42, { type: 'sine', gain: 0.26, to: 38 });
+      this.tone(900, 0.26, { type: 'square', gain: 0.05, to: 240, delay: 0.02 });
+    },
+    revive() {
+      [392, 523.25, 659.25, 880].forEach((f, i) =>
+        this.tone(f, 0.22, { type: 'triangle', gain: 0.14, delay: i * 0.06 })
+      );
+      this.noise(0.3, { gain: 0.09, f0: 400, f1: 2600, q: 0.8 });
     },
     fanfare() {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
@@ -697,6 +714,7 @@
     G.shake = 0;
     G.flash = 0;
     G.time = 0;
+    G.invuln = 0;
     G.hintT = 2.6;
     cam.x = 0;
     resetPlayer();
@@ -1031,6 +1049,42 @@
     }, 640);
   }
 
+  const CONTINUE_COST = 10;
+
+  function canContinue() {
+    return G.state === 'over' && wallet() >= CONTINUE_COST;
+  }
+
+  function continueRun() {
+    if (G.state !== 'over') return false;
+    if (wallet() < CONTINUE_COST) return false;
+    setWallet(wallet() - CONTINUE_COST);
+    G.obstacles.length = 0;
+    G.coinsArr.length = 0;
+    G.particles.length = 0;
+    G.nextSpawnZ = G.dist + 58;
+    G.shake = 0;
+    G.flash = 0;
+    G.invuln = 2.6;
+    P.lane = 1;
+    P.x = laneX(1);
+    P.y = 0;
+    P.vy = 0;
+    P.air = false;
+    P.slide = 0;
+    P.land = 0;
+    P.tilt = 0;
+    G.runToken++;
+    G.state = 'play';
+    UI.hideAll();
+    UI.hud(true);
+    UI.lastScore = -1;
+    UI.lastCoins = -1;
+    UI.syncHud();
+    Sfx.revive();
+    return true;
+  }
+
   function updateParticles(dt) {
     const sp = G.state === 'menu' ? 0 : G.speed;
     for (let i = G.particles.length - 1; i >= 0; i--) {
@@ -1150,7 +1204,8 @@
     }
 
     // collisions
-    for (let i = 0; i < G.obstacles.length; i++) {
+    if (G.invuln > 0) G.invuln = Math.max(0, G.invuln - dt);
+    for (let i = 0; i < G.obstacles.length && G.invuln <= 0; i++) {
       const o = G.obstacles[i];
       if (o.z > 0.75 || o.z + o.len < -0.75) continue;
       if (Math.abs(P.x - o.x) > o.w / 2 + 0.3) continue;
@@ -1841,6 +1896,35 @@
       gear: 'bag', lower: 'dress',
       torso: 0.86, legW: 0.145, armW: 0.094, shoulder: 0.18, hipX: 0.104,
     },
+    {
+      id: 'felfel',
+      name: 'فلفل',
+      price: 1000,
+      top: '#e8442e', topD: '#b32a18', topL: '#ff6b4f',
+      pant: '#2b3350', pantD: '#1d2338',
+      skin: '#c98a5c', skinD: '#a06a41', skinL: '#d99c6c',
+      pack: '#ffd166', packD: '#c99a2c',
+      hair: '#191110',
+      head: 'spike', cap: '#191110', capD: '#0f0a09',
+      shoe: '#ffffff', shoeD: '#cdd4e4',
+      gear: 'none', lower: 'pants',
+      torso: 1.16, legW: 0.208, armW: 0.122, shoulder: 0.218, hipX: 0.126,
+    },
+    {
+      id: 'shalabi',
+      name: 'شلبي',
+      price: 1500,
+      top: '#38507a', topD: '#22334f', topL: '#4c6b9e',
+      pant: '#d9d3c2', pantD: '#b3ac99',
+      skirt: '#38507a', skirtD: '#22334f',
+      skin: '#e8b98e', skinD: '#c2936a', skinL: '#f2c9a1',
+      pack: '#8f2a35', packD: '#631c24',
+      hair: '#241a14',
+      head: 'taqiyya', cap: '#2a2f42', capD: '#1a1e2c',
+      shoe: '#2a2018', shoeD: '#181209',
+      gear: 'none', lower: 'coat',
+      torso: 0.92, legW: 0.132, armW: 0.086, shoulder: 0.174, hipX: 0.098,
+    },
   ];
 
   let activeChar = CHARS[0];
@@ -1961,6 +2045,21 @@
     ctx.rotate(P.tilt);
     drawRunner(air, slide, P.phase, P.land, activeChar);
     ctx.restore();
+
+    if (G.invuln > 0) {
+      const pulse = 0.5 + 0.5 * Math.sin(G.time * 16);
+      ctx.save();
+      ctx.globalAlpha = 0.28 + 0.3 * pulse;
+      ctx.strokeStyle = '#ffd45e';
+      ctx.lineWidth = Math.max(1.6, u * 0.055);
+      ctx.beginPath();
+      ctx.ellipse(g.x, g.y - P.y * u - u * 0.92, u * 0.62, u * 1.02, 0, 0, TAU);
+      ctx.stroke();
+      ctx.globalAlpha = 0.14 + 0.14 * pulse;
+      ctx.fillStyle = '#ffd45e';
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   function drawRunner(air, slide, phase, land, ch) {
@@ -2029,11 +2128,12 @@
       drawShoe(x * 1.02, footY, shoeCol);
     };
 
-    if (c.lower === 'robe' || c.lower === 'dress') {
+    if (c.lower === 'robe' || c.lower === 'dress' || c.lower === 'coat') {
       const robe = c.lower === 'robe';
-      const hem = robe ? -0.145 : -0.35;
-      const flare = robe ? 0.29 : 0.3;
-      const waist = robe ? 0.205 : 0.185;
+      const coat = c.lower === 'coat';
+      const hem = robe ? -0.145 : coat ? -0.44 : -0.35;
+      const flare = robe ? 0.29 : coat ? 0.235 : 0.3;
+      const waist = robe ? 0.205 : coat ? 0.19 : 0.185;
       const sway = Math.sin(ph) * 0.017;
       const gg = g.createLinearGradient(-flare * TW, -0.95, flare * TW, hem);
       gg.addColorStop(0, c.skirtD || c.pantD);
@@ -2058,6 +2158,18 @@
       g.moveTo(sway * 0.5, -0.9);
       g.lineTo(sway, hem + 0.03);
       g.stroke();
+      if (coat) {
+        // coat vent + lapel shading
+        g.strokeStyle = 'rgba(0,0,0,0.22)';
+        g.lineWidth = 0.016;
+        g.beginPath();
+        g.moveTo(0, -0.94);
+        g.lineTo(sway * 0.4, hem + 0.04);
+        g.stroke();
+        g.fillStyle = 'rgba(255,255,255,0.10)';
+        rrPath(-flare * TW + sway, hem, flare * 0.55 * TW, 0.03, 0.014);
+        g.fill();
+      }
       if (!robe) {
         g.strokeStyle = c.skinD;
         g.lineWidth = c.legW * 0.92;
@@ -2272,6 +2384,58 @@
       // hair tie
       g.fillStyle = c.tie || PACK;
       rrPath(-0.046, -1.672, 0.092, 0.042, 0.021);
+      g.fill();
+    } else if (c.head === 'spike') {
+      // spiky hair: a jagged crown, widest at the tips
+      g.fillStyle = HAIR;
+      g.beginPath();
+      g.arc(0, -1.552, 0.146, 0, TAU);
+      g.fill();
+      const spikes = [
+        [-0.142, -1.60, 0.062], [-0.096, -1.68, 0.07], [-0.036, -1.73, 0.075],
+        [0.03, -1.74, 0.075], [0.092, -1.69, 0.07], [0.142, -1.61, 0.062],
+      ];
+      for (let i = 0; i < spikes.length; i++) {
+        const sx = spikes[i][0];
+        const sy = spikes[i][1];
+        const sw2 = spikes[i][2];
+        g.beginPath();
+        g.moveTo(sx - sw2, -1.60);
+        g.lineTo(sx + sw2 * 0.12, sy - 0.055);
+        g.lineTo(sx + sw2, -1.60);
+        g.closePath();
+        g.fill();
+      }
+      g.fillStyle = c.skinL;
+      g.beginPath();
+      g.arc(-0.142, -1.548, 0.027, 0, TAU);
+      g.arc(0.142, -1.548, 0.027, 0, TAU);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.10)';
+      g.beginPath();
+      g.arc(-0.03, -1.64, 0.055, 0, TAU);
+      g.fill();
+    } else if (c.head === 'taqiyya') {
+      // flat wool cap (طاقية), close-cropped hair under it
+      g.fillStyle = HAIR;
+      g.beginPath();
+      g.arc(0, -1.552, 0.142, 0, TAU);
+      g.fill();
+      g.fillStyle = c.skinL;
+      g.beginPath();
+      g.arc(-0.14, -1.548, 0.026, 0, TAU);
+      g.arc(0.14, -1.548, 0.026, 0, TAU);
+      g.fill();
+      g.fillStyle = c.cap;
+      g.beginPath();
+      g.ellipse(0, -1.638, 0.172, 0.082, 0, 0, TAU);
+      g.fill();
+      g.fillStyle = c.capD;
+      rrPath(-0.172, -1.638, 0.344, 0.032, 0.016);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.13)';
+      g.beginPath();
+      g.ellipse(-0.045, -1.665, 0.072, 0.03, 0, 0, TAU);
       g.fill();
     } else if (c.head === 'afro') {
       // big curly volume: the widest silhouette of the cast
@@ -2553,13 +2717,23 @@
         'overScore', 'overBest', 'overCoins', 'recordTag', 'againBtn',
         'menuBtn', 'toast', 'overBadge', 'overWallet',
         'shopBtn', 'barName', 'barCoins', 'shopScreen', 'shopGrid',
-        'shopCoins', 'shopBack',
+        'shopCoins', 'shopBack', 'continueBtn',
       ];
       ids.forEach((id) => (this.el[id] = document.getElementById(id)));
 
       this.el.playBtn.addEventListener('click', (e) => {
         e.preventDefault();
         startRun();
+      });
+      this.el.continueBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        Sfx.unlock();
+        if (!canContinue()) {
+          this.toast('ناقصك ' + fmt(Math.max(0, CONTINUE_COST - wallet())) + ' عملة');
+          return;
+        }
+        continueRun();
       });
       this.el.againBtn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -2774,8 +2948,16 @@
       this.syncWallet();
       this.el.overBadge.textContent = 'خبطت!';
       this.el.recordTag.hidden = !record;
+      this.syncContinue();
       this.el.overScreen.classList.add('show');
       if (record) Sfx.fanfare();
+    },
+    syncContinue() {
+      const b = this.el.continueBtn;
+      if (!b) return;
+      const ok = wallet() >= CONTINUE_COST;
+      b.classList.toggle('short', !ok);
+      b.setAttribute('aria-disabled', ok ? 'false' : 'true');
     },
     syncHud() {
       if (G.score !== this.lastScore) {
@@ -3048,6 +3230,11 @@
     },
     shop() {
       UI.showShop();
+    },
+    continueRun: continueRun,
+    canContinue: canContinue,
+    get invuln() {
+      return G.invuln;
     },
     shopCards() {
       return Array.prototype.map.call(document.querySelectorAll('.shop-card'), (n) => ({
