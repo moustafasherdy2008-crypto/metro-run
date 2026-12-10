@@ -76,6 +76,7 @@
       </svg>
     </button>
     <span class="ms-state" id="menuSoundState" aria-hidden="true">شغال</span>
+    <button class="sound-test-btn" id="soundTestBtn" type="button">جرّب الصوت</button>
     <div class="hero">
       <img src="img/logo.jpg" alt="جري المترو" width="1024" height="1024" />
     </div>
@@ -171,6 +172,13 @@
 </div>
 
 <div class="toast" id="toast" aria-live="polite"></div>
+
+<div class="stest" id="soundTest" hidden role="status" aria-live="polite">
+  <b class="stest-title" id="soundTestTitle"></b>
+  <p class="stest-note"></p>
+  <code class="stest-detail" id="soundTestDetail" dir="ltr"></code>
+  <button class="btn ghost stest-close" id="soundTestClose" type="button">تمام</button>
+</div>
 
 <script src="game.js"></script>
 </body>

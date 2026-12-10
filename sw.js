@@ -3,7 +3,7 @@
   هذا الملف مِلك صاحبه، ومحمي بملف LICENSE في جذر المستودع.
 */
 /* جري المترو — offline cache */
-const CACHE = 'metro-run-v12';
+const CACHE = 'metro-run-v13';
 const ASSETS = [
   './',
   './index.html',
