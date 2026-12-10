@@ -300,11 +300,32 @@ body {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: none;
+  z-index: 3;
 }
 
 .icon-btn.menu-sound svg {
   width: 18px;
   height: 18px;
+}
+
+/* the state word sits under that button, in the empty corner beside the logo */
+.ms-state {
+  position: absolute;
+  inset-inline-start: 6px;
+  top: 45px;
+  width: 36px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  color: #8b98b6;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.icon-btn.muted + .ms-state {
+  color: #ff9b85;
 }
 
 .icon-btn.muted::after {

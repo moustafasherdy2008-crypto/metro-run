@@ -4022,7 +4022,7 @@
     lastCoins: -1,
     init() {
       const ids = [
-        'scoreValue', 'coinValue', 'muteBtn', 'menuSound', 'hud', 'menuScreen', 'playBtn',
+        'scoreValue', 'coinValue', 'muteBtn', 'menuSound', 'menuSoundState', 'hud', 'menuScreen', 'playBtn',
         'menuBest', 'pauseScreen', 'resumeBtn', 'quitBtn', 'overScreen',
         'overScore', 'overBest', 'overCoins', 'recordTag', 'againBtn',
         'menuBtn', 'toast', 'overBadge', 'overWallet',
@@ -4089,7 +4089,11 @@
         Sfx.unlock();
         Sfx.setMuted(!Sfx.muted);
         this.syncMute();
-        this.toast(Sfx.muted ? 'الصوت مقفول' : 'الصوت شغال');
+        // on the start screen the switch says its own state under it, so no toast
+        // there: a toast would land on the swipe hints at the bottom of the card
+        if (e.currentTarget !== this.el.menuSound) {
+          this.toast(Sfx.muted ? 'الصوت مقفول' : 'الصوت شغال');
+        }
       };
       this.el.muteBtn.addEventListener('click', toggleMute);
       if (this.el.menuSound) this.el.menuSound.addEventListener('click', toggleMute);
@@ -4113,6 +4117,9 @@
       this.el.menuBest.textContent = fmt(G.best);
     },
     syncMute() {
+      if (this.el.menuSoundState) {
+        this.el.menuSoundState.textContent = Sfx.muted ? 'مقفول' : 'شغال';
+      }
       [this.el.muteBtn, this.el.menuSound].forEach((btn) => {
         if (!btn) return;
         btn.classList.toggle('muted', Sfx.muted);
