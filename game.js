@@ -109,38 +109,43 @@
     },
     coin() {
       if (!this.ctx || this.muted) return;
-      // a bright chime that steps up while he keeps collecting in one go
+      // a tight metallic stab at 1.25 kHz with a fifth above it, gone in about 60 ms,
+      // the same shape as the pickup tick in the reference recording
       const now = this.ctx.currentTime;
-      if (now - (this._lastCoin == null ? -9 : this._lastCoin) > 1.1) this._coinN = 0;
-      else this._coinN = Math.min((this._coinN || 0) + 1, 7);
+      if (now - (this._lastCoin == null ? -9 : this._lastCoin) > 1.0) this._coinN = 0;
+      else this._coinN = Math.min((this._coinN || 0) + 1, 3);
       this._lastCoin = now;
       const semi = Math.pow(2, (this._coinN || 0) / 12);
-      this.tone(1180 * semi, 0.085, { type: 'triangle', gain: 0.17 });
-      this.tone(1770 * semi, 0.11, { type: 'triangle', gain: 0.12, delay: 0.05 });
-      this.tone(2360 * semi, 0.17, { type: 'sine', gain: 0.075, delay: 0.055 });
+      this.tone(1250 * semi, 0.075, { type: 'triangle', gain: 0.2 });
+      this.tone(1867 * semi, 0.06, { type: 'triangle', gain: 0.1, delay: 0.002 });
+      this.tone(2500 * semi, 0.045, { type: 'sine', gain: 0.05, delay: 0.004 });
     },
     jump() {
-      this.noise(0.15, { gain: 0.09, f0: 520, f1: 2100, q: 0.9 });
+      this.tone(430, 0.07, { type: 'sine', gain: 0.1, to: 880 });
+      this.noise(0.07, { gain: 0.05, f0: 700, f1: 2400, q: 1.1 });
     },
     land() {
-      this.noise(0.1, { gain: 0.07, f0: 340, f1: 110 });
+      this.tone(430, 0.09, { type: 'sine', gain: 0.15, to: 260 });
+      this.noise(0.06, { gain: 0.05, f0: 420, f1: 140 });
     },
     slide() {
-      this.noise(0.24, { gain: 0.08, f0: 1900, f1: 320, q: 0.7 });
+      this.noise(0.18, { gain: 0.07, f0: 1900, f1: 380, q: 0.8 });
     },
     lane() {
-      this.tone(430, 0.045, { type: 'square', gain: 0.045 });
+      this.tone(1250, 0.035, { type: 'triangle', gain: 0.05 });
     },
     crash() {
-      this.noise(0.55, { gain: 0.34, f0: 1500, f1: 48, q: 0.55 });
-      this.noise(0.14, { gain: 0.22, f0: 3400, f1: 900, q: 1.3 });
-      this.tone(150, 0.5, { type: 'sawtooth', gain: 0.2, to: 34 });
-      this.tone(74, 0.42, { type: 'sine', gain: 0.26, to: 38 });
-      this.tone(900, 0.26, { type: 'square', gain: 0.05, to: 240, delay: 0.02 });
+      // low body plus a short bright crack: heavy, but over in a third of a second
+      this.tone(148, 0.3, { type: 'sawtooth', gain: 0.2, to: 40 });
+      this.tone(72, 0.26, { type: 'sine', gain: 0.24, to: 36 });
+      this.tone(430, 0.16, { type: 'sine', gain: 0.14, to: 180 });
+      this.noise(0.3, { gain: 0.26, f0: 1400, f1: 60, q: 0.6 });
+      this.noise(0.09, { gain: 0.18, f0: 3200, f1: 1100, q: 1.2 });
+      this.tone(1867, 0.09, { type: 'triangle', gain: 0.07, to: 900 });
     },
     revive() {
-      [392, 523.25, 659.25, 880].forEach((f, i) =>
-        this.tone(f, 0.22, { type: 'triangle', gain: 0.14, delay: i * 0.06 })
+      [625, 834, 1250, 1668].forEach((f, i) =>
+        this.tone(f, 0.14, { type: 'triangle', gain: 0.12, delay: i * 0.055 })
       );
       this.noise(0.3, { gain: 0.09, f0: 400, f1: 2600, q: 0.8 });
     },
@@ -148,6 +153,24 @@
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
         this.tone(f, 0.2, { type: 'triangle', gain: 0.13, delay: i * 0.085 })
       );
+    },
+    power(kind) {
+      // four tight ticks climbing, in a different key per power-up, same voice as the coin
+      const root = kind === 'fly' ? 1250 : kind === 'magnet' ? 834 : kind === 'shield' ? 1000 : 1480;
+      [1, 1.25, 1.5, 2].forEach((m, i) =>
+        this.tone(root * m, 0.07, { type: 'triangle', gain: 0.1, delay: i * 0.045 })
+      );
+      this.tone(root * 1.5, 0.1, { type: 'sine', gain: 0.05, delay: 0.19 });
+    },
+    puEnd() {
+      this.tone(1250, 0.06, { type: 'triangle', gain: 0.06, to: 834 });
+      this.tone(625, 0.09, { type: 'sine', gain: 0.05, to: 415, delay: 0.05 });
+    },
+    block() {
+      // the shield soaking a hit: metallic clang, no crash
+      this.tone(1867, 0.1, { type: 'triangle', gain: 0.09, to: 1250 });
+      this.tone(1250, 0.13, { type: 'square', gain: 0.05, to: 834 });
+      this.noise(0.1, { gain: 0.07, f0: 2600, f1: 900, q: 1.2 });
     },
   };
 
@@ -1030,6 +1053,46 @@
   const LANES = [-LANE_W, 0, LANE_W];
 
   const cam = { x: 0 };
+
+  /* ------------------------------------------------------- power-ups */
+  // he named flying and the magnet; the other two are mine: a shield and double coins
+  const PU = {
+    fly: { id: 'fly', name: 'طيران', dur: 7.5, col: '#5cd0ff', colD: '#1d6f96', glyph: 'fly' },
+    magnet: { id: 'magnet', name: 'مغناطيس', dur: 10, col: '#ff6b5e', colD: '#9c2a22', glyph: 'magnet' },
+    shield: { id: 'shield', name: 'درع', dur: 12, col: '#6fe3b4', colD: '#237f60', glyph: 'shield' },
+    double: { id: 'double', name: 'عملات ×٢', dur: 10, col: '#ffc33d', colD: '#a9741a', glyph: 'double' },
+  };
+  const PU_ORDER = ['fly', 'magnet', 'shield', 'double'];
+  const puT = { fly: 0, magnet: 0, shield: 0, double: 0 };
+  const FLY_Y = 2.7;
+
+  function puActive(k) {
+    return puT[k] > 0;
+  }
+
+  function givePower(k, quiet) {
+    if (!PU[k]) return;
+    puT[k] = PU[k].dur;
+    if (!quiet) {
+      Sfx.power(k);
+      const p = { x: P.x, y: P.y + 1.1, z: 0 };
+      for (let i = 0; i < 14; i++) {
+        const a = rand(0, TAU);
+        addParticle(
+          p.x, p.y, p.z,
+          Math.cos(a) * rand(0.5, 2.2), rand(0.4, 2.6), Math.sin(a) * rand(0.2, 1),
+          rand(0.3, 0.7), i % 3 === 0 ? '#ffffff' : PU[k].col, rand(0.05, 0.11), 3
+        );
+      }
+    }
+    UI.syncPower();
+  }
+
+  function clearPowers() {
+    for (let i = 0; i < PU_ORDER.length; i++) puT[PU_ORDER[i]] = 0;
+    if (typeof UI !== 'undefined' && UI.syncPower) UI.syncPower();
+  }
+
   const G = {
     state: 'menu', // menu | play | paused | over
     time: 0,
@@ -1043,6 +1106,8 @@
     obstacles: [],
     coinsArr: [],
     particles: [],
+    pickups: [],
+    nextPuDist: 0,
     nextSpawnZ: 0,
     shake: 0,
     flash: 0,
@@ -1084,6 +1149,9 @@
     G.obstacles.length = 0;
     G.coinsArr.length = 0;
     G.particles.length = 0;
+    G.pickups.length = 0;
+    G.nextPuDist = 55;
+    clearPowers();
     G.nextSpawnZ = 42;
     G.shake = 0;
     G.flash = 0;
@@ -1189,6 +1257,11 @@
     } else {
       // breather with coins
       coinArc(ri(0, 2), z, 7);
+    }
+
+    // a power-up now and then, always in the lane that is clear in this pattern
+    if (Math.random() < (G.dist < 260 ? 0.5 : 0.22)) {
+      spawnPickup(null, freeLane, z + 3.5);
     }
   }
 
@@ -1364,6 +1437,28 @@
     }
   }
 
+  function smashObstacle(i, o) {
+    const bz = Math.max(0.3, o.z + 0.4);
+    for (let n = 0; n < 18; n++) {
+      const a = rand(0, TAU);
+      addParticle(
+        o.x + rand(-0.45, 0.45), rand(0.5, 1.9), bz,
+        Math.cos(a) * rand(1, 3.6), rand(1, 3.6), rand(0.2, 1.2),
+        rand(0.3, 0.7),
+        n % 3 === 0 ? '#bff6e2' : n % 3 === 1 ? '#6fe3b4' : '#ffffff',
+        rand(0.05, 0.12), 9
+      );
+    }
+    G.obstacles.splice(i, 1);
+    G.shake = Math.max(G.shake, 0.45);
+    Sfx.block();
+    if (navigator.vibrate) {
+      try {
+        navigator.vibrate(24);
+      } catch (e) {}
+    }
+  }
+
   function crashBurst() {
     for (let i = 0; i < 26; i++) {
       const a = rand(0, TAU);
@@ -1385,6 +1480,13 @@
   /* --------------------------------------------------------- update */
   function spawnGap() {
     return 17 + G.speed * 0.42 + rand(0, 7);
+  }
+
+  function spawnPickup(type, lane, z) {
+    const kind = type || PU_ORDER[ri(0, PU_ORDER.length - 1)];
+    const l = lane == null ? 1 : lane;
+    G.pickups.push({ pu: true, type: kind, x: laneX(l), y: 1.02, z: z, spin: rand(0, TAU) });
+    return kind;
   }
 
   function hit() {
@@ -1519,6 +1621,21 @@
     G.score = Math.floor(G.dist) + G.coins * 10;
     updateEnv(dt);
 
+    // power-up timers
+    let puChanged = false;
+    for (let i = 0; i < PU_ORDER.length; i++) {
+      const k = PU_ORDER[i];
+      if (puT[k] > 0) {
+        puT[k] = Math.max(0, puT[k] - dt);
+        puChanged = true;
+        if (puT[k] === 0) {
+          Sfx.puEnd();
+          if (k === 'fly') P.vy = Math.min(P.vy, 0);
+        }
+      }
+    }
+    if (puChanged) UI.syncPower();
+
     if (G.hintT > 0) G.hintT -= dt;
     if (cityChipT > 0) {
       cityChipT -= dt;
@@ -1535,8 +1652,18 @@
     if (Math.abs(P.x - targetX) < 0.004) P.x = targetX;
     P.tilt = clamp((targetX - P.x) * 0.16, -0.16, 0.16);
 
-    // vertical
-    if (P.air || P.y > 0) {
+    // vertical: flying lifts him over everything, otherwise normal gravity
+    if (puActive('fly')) {
+      P.vy = 0;
+      P.air = false;
+      P.y = lerp(P.y, FLY_Y, 1 - Math.exp(-6 * dt));
+      P.slide = 0;
+      if (Math.random() < 0.5) {
+        addParticle(P.x + rand(-0.2, 0.2), P.y + 0.1, rand(-0.2, 0.2),
+          rand(-0.4, 0.4), rand(-2.6, -1.2), rand(-0.3, 0.3),
+          rand(0.18, 0.36), '#9fe6ff', rand(0.03, 0.07), 0);
+      }
+    } else if (P.air || P.y > 0) {
       P.vy -= GRAV * dt;
       P.y += P.vy * dt;
       if (P.y <= 0) {
@@ -1574,6 +1701,10 @@
       c.z -= G.speed * dt;
       c.spin += dt * 4.2;
     }
+    for (const pk of G.pickups) {
+      pk.z -= G.speed * dt;
+      pk.spin += dt * 2.4;
+    }
     updateParticles(dt);
 
     // spawn ahead
@@ -1592,29 +1723,49 @@
       const c = G.coinsArr[i];
       if (c.taken || c.z < -CAM_BACK - 1) G.coinsArr.splice(i, 1);
     }
+    for (let i = G.pickups.length - 1; i >= 0; i--) {
+      if (G.pickups[i].z < -CAM_BACK - 1) G.pickups.splice(i, 1);
+    }
+
+    // the magnet reels every coin near him straight in
+    if (puActive('magnet')) {
+      const kk = 1 - Math.exp(-7 * dt);
+      for (const c of G.coinsArr) {
+        if (c.taken || c.z < -1.2 || c.z > 16) continue;
+        c.x = lerp(c.x, P.x, kk);
+        c.y = lerp(c.y, P.y + 0.85, kk);
+        if (c.z > 0.6) c.z = lerp(c.z, 0.6, kk * 0.55);
+      }
+    }
+
+    // double coins keeps a little gold trail on him
+    if (puActive('double') && Math.random() < 0.35) {
+      addParticle(P.x + rand(-0.35, 0.35), rand(0.3, 1.9), rand(-0.3, 0.3),
+        rand(-0.5, 0.5), rand(0.4, 1.4), rand(-0.3, 0.3),
+        rand(0.25, 0.5), '#ffd766', rand(0.03, 0.07), 1);
+    }
 
     // collisions
     if (G.invuln > 0) G.invuln = Math.max(0, G.invuln - dt);
-    for (let i = 0; i < G.obstacles.length && G.invuln <= 0; i++) {
-      const o = G.obstacles[i];
-      if (o.z > 0.75 || o.z + o.len < -0.75) continue;
-      if (Math.abs(P.x - o.x) > o.w / 2 + 0.3) continue;
-      if (o.type === 'train') {
+    if (!puActive('fly')) {
+      for (let i = G.obstacles.length - 1; i >= 0; i--) {
+        const o = G.obstacles[i];
+        if (o.z > 0.75 || o.z + o.len < -0.75) continue;
+        if (Math.abs(P.x - o.x) > o.w / 2 + 0.3) continue;
+        let bad = false;
+        if (o.type === 'train') bad = true;
+        else if (o.type === 'barrier') bad = P.y < o.y1 - 0.14;
+        else if (o.type === 'gantry') {
+          const headY = P.y + (P.slide > 0 ? 0.9 : 1.78);
+          bad = headY > o.y0 + 0.05 && P.y < o.y1 - 0.1;
+        }
+        if (!bad || G.invuln > 0) continue;
+        if (puActive('shield')) {
+          smashObstacle(i, o);
+          continue;
+        }
         hit();
         return;
-      }
-      if (o.type === 'barrier') {
-        if (P.y < o.y1 - 0.14) {
-          hit();
-          return;
-        }
-      }
-      if (o.type === 'gantry') {
-        const headY = P.y + (P.slide > 0 ? 0.9 : 1.78);
-        if (headY > o.y0 + 0.05 && P.y < o.y1 - 0.1) {
-          hit();
-          return;
-        }
       }
     }
 
@@ -1625,9 +1776,20 @@
       if (Math.abs(P.x - c.x) > 0.8) continue;
       if (Math.abs(c.y - (P.y + 0.85)) > 1.1) continue;
       c.taken = true;
-      G.coins++;
+      G.coins += puActive('double') ? 2 : 1;
       Sfx.coin();
       sparkleAt(c);
+    }
+
+    // power-up pickups
+    for (let i = G.pickups.length - 1; i >= 0; i--) {
+      const pk = G.pickups[i];
+      if (pk.z > 1.5 || pk.z < -1.5) continue;
+      if (Math.abs(P.x - pk.x) > 1.0) continue;
+      const reach = puActive('fly') ? 2.8 : 1.5;
+      if (Math.abs(pk.y - (P.y + 0.85)) > reach) continue;
+      G.pickups.splice(i, 1);
+      givePower(pk.type);
     }
 
     UI.syncHud();
@@ -2214,6 +2376,141 @@
     }
   }
 
+  function puGlyph(kind, x, y, r) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (kind === 'fly') {
+      // a little plane, nose up, wings swept back
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.72);
+      ctx.lineTo(r * 0.13, -r * 0.08);
+      ctx.lineTo(r * 0.66, r * 0.34);
+      ctx.lineTo(r * 0.11, r * 0.2);
+      ctx.lineTo(0, r * 0.66);
+      ctx.lineTo(-r * 0.11, r * 0.2);
+      ctx.lineTo(-r * 0.66, r * 0.34);
+      ctx.lineTo(-r * 0.13, -r * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(24,80,112,0.55)';
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.16, r * 0.07, r * 0.2, 0, 0, TAU);
+      ctx.fill();
+    } else if (kind === 'magnet') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = Math.max(1.2, r * 0.34);
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.06, r * 0.44, Math.PI, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.44, -r * 0.06);
+      ctx.lineTo(-r * 0.44, r * 0.56);
+      ctx.moveTo(r * 0.44, -r * 0.06);
+      ctx.lineTo(r * 0.44, r * 0.56);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,236,120,0.95)';
+      ctx.lineWidth = Math.max(1.2, r * 0.34);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.44, r * 0.34);
+      ctx.lineTo(-r * 0.44, r * 0.56);
+      ctx.moveTo(r * 0.44, r * 0.34);
+      ctx.lineTo(r * 0.44, r * 0.56);
+      ctx.stroke();
+    } else if (kind === 'shield') {
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.62);
+      ctx.lineTo(r * 0.48, -r * 0.34);
+      ctx.lineTo(r * 0.48, r * 0.1);
+      ctx.quadraticCurveTo(r * 0.42, r * 0.52, 0, r * 0.66);
+      ctx.quadraticCurveTo(-r * 0.42, r * 0.52, -r * 0.48, r * 0.1);
+      ctx.lineTo(-r * 0.48, -r * 0.34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(30,120,92,0.9)';
+      ctx.lineWidth = Math.max(1, r * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.2, r * 0.02);
+      ctx.lineTo(-r * 0.02, r * 0.22);
+      ctx.lineTo(r * 0.24, -r * 0.18);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(40,28,4,0.9)';
+      ctx.font = 'bold ' + Math.max(7, Math.round(r * 0.95)) + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('x2', 0, r * 0.02);
+    }
+    ctx.restore();
+  }
+
+  function drawPickup(pk) {
+    const p = proj(pk.x, pk.y, pk.z);
+    if (p.d < 1.2) return;
+    const r = p.s * 0.42;
+    if (r < 1.1) return;
+    const def = PU[pk.type];
+    const g0 = proj(pk.x, 0.02, pk.z);
+    const pulse = 0.5 + 0.5 * Math.sin(pk.spin * 1.7);
+
+    if (p.y > g0.y) {
+      const beam = ctx.createLinearGradient(p.x, p.y, g0.x, g0.y);
+      beam.addColorStop(0, rgba(def.col, 0.42));
+      beam.addColorStop(1, rgba(def.col, 0));
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(p.x - r * 0.66, p.y);
+      ctx.lineTo(p.x + r * 0.66, p.y);
+      ctx.lineTo(g0.x + r * 1.1, g0.y);
+      ctx.lineTo(g0.x - r * 1.1, g0.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = rgba(def.col, 0.34 + 0.2 * pulse);
+    ctx.lineWidth = Math.max(1, r * 0.09);
+    ctx.beginPath();
+    ctx.ellipse(g0.x, g0.y, r * 0.92, r * 0.3, 0, 0, TAU);
+    ctx.stroke();
+
+    const halo = ctx.createRadialGradient(p.x, p.y, r * 0.2, p.x, p.y, r * 2.6);
+    halo.addColorStop(0, rgba(def.col, 0.5));
+    halo.addColorStop(0.5, rgba(def.col, 0.16));
+    halo.addColorStop(1, rgba(def.col, 0));
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r * 2.6, 0, TAU);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(pk.spin);
+    ctx.strokeStyle = rgba('#ffffff', 0.6);
+    ctx.lineWidth = Math.max(1, r * 0.1);
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.24, (i / 3) * TAU, (i / 3) * TAU + 0.7);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const og = ctx.createLinearGradient(p.x - r, p.y - r, p.x + r, p.y + r);
+    og.addColorStop(0, shade(def.col, 1.45));
+    og.addColorStop(0.45, def.col);
+    og.addColorStop(1, def.colD);
+    ctx.fillStyle = og;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = rgba('#ffffff', 0.55);
+    ctx.lineWidth = Math.max(1, r * 0.1);
+    ctx.stroke();
+    if (r > 6) puGlyph(def.glyph, p.x, p.y, r);
+  }
+
   /* ---------------------------------------------------------- player */
   const CHARS = [
     {
@@ -2368,7 +2665,7 @@
     },
     {
       id: 'almaz',
-      name: 'ألماز',
+      name: 'الماظ باشا',
       price: 15000,
       top: '#eaf7ff', topD: '#a9d3e8', topL: '#ffffff',
       pant: '#dff2fb', pantD: '#a9d3e8',
@@ -2381,6 +2678,22 @@
       shoe: '#eaf8ff', shoeD: '#a9d3e8',
       gear: 'legend', lower: 'robe', aura: '#9fe8ff', armor: '#e6f8ff', armorD: '#9fc9de',
       torso: 0.97, legW: 0.156, armW: 0.1, shoulder: 0.196, hipX: 0.11,
+    },
+    {
+      id: 'moallem',
+      name: 'المعلم',
+      price: 20000,
+      top: '#2b3350', topD: '#171d2e', topL: '#4a5578',
+      pant: '#232a42', pantD: '#141926',
+      skirt: '#2b3350', skirtD: '#171d2e',
+      skin: '#d9a06a', skinD: '#b07a48', skinL: '#e8b47e',
+      pack: '#ffd45e', packD: '#c9962a',
+      cape: '#8c1f2a', capeD: '#5c1119', capeL: '#ffd45e',
+      hair: '#cfd3dd', hairD: '#9aa0b0',
+      head: 'bald', cap: '#ffd45e', capD: '#c9962a', tie: '#b8342c',
+      shoe: '#2b2118', shoeD: '#17110c',
+      gear: 'master', lower: 'coat', seal: '#ffd766',
+      torso: 1.08, legW: 0.162, armW: 0.106, shoulder: 0.218, hipX: 0.116,
     },
   ];
 
@@ -2516,6 +2829,104 @@
       ctx.fillStyle = '#ffd45e';
       ctx.fill();
       ctx.restore();
+    }
+
+    const cy = g.y - P.y * u - u * 0.9;
+
+    if (activeChar.seal) {
+      // a rotating gold seal on the track under him, his alone
+      const rot = G.time * 0.85;
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.strokeStyle = 'rgba(255,215,102,0.5)';
+      ctx.lineWidth = Math.max(1, u * 0.028);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, u * 0.9, u * 0.31, 0, 0, TAU);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,236,168,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, u * 0.64, u * 0.22, 0, 0, TAU);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,215,102,0.55)';
+      for (let i = 0; i < 8; i++) {
+        const a = rot + (i / 8) * TAU;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * u * 0.7, Math.sin(a) * u * 0.24);
+        ctx.lineTo(Math.cos(a) * u * 0.94, Math.sin(a) * u * 0.33);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // fly: jet flame under his feet and a cyan glow around him
+    if (puActive('fly')) {
+      const fl = u * (0.78 + 0.14 * Math.sin(G.time * 24));
+      const fy = g.y - P.y * u + u * 0.05;
+      const fgl = ctx.createRadialGradient(g.x, cy, u * 0.15, g.x, cy, u * 1.25);
+      fgl.addColorStop(0, 'rgba(140,225,255,0.3)');
+      fgl.addColorStop(0.6, 'rgba(92,208,255,0.12)');
+      fgl.addColorStop(1, 'rgba(92,208,255,0)');
+      ctx.fillStyle = fgl;
+      ctx.beginPath();
+      ctx.arc(g.x, cy, u * 1.25, 0, TAU);
+      ctx.fill();
+      // three jets: one under each foot, one long centre flame
+      for (let i = -1; i <= 1; i++) {
+        const jx = g.x + i * u * 0.19;
+        const len = i === 0 ? fl : fl * 0.62;
+        const fg = ctx.createLinearGradient(jx, fy, jx, fy + len);
+        fg.addColorStop(0, 'rgba(255,255,255,0.98)');
+        fg.addColorStop(0.28, 'rgba(190,244,255,0.92)');
+        fg.addColorStop(0.62, 'rgba(92,208,255,0.55)');
+        fg.addColorStop(1, 'rgba(92,208,255,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(jx - u * (i === 0 ? 0.16 : 0.1), fy);
+        ctx.quadraticCurveTo(jx, fy + len * 1.35, jx + u * (i === 0 ? 0.16 : 0.1), fy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(190,244,255,0.75)';
+      ctx.lineWidth = Math.max(1, u * 0.02);
+      ctx.beginPath();
+      ctx.moveTo(g.x - u * 0.36, fy + u * 0.06);
+      ctx.lineTo(g.x + u * 0.36, fy + u * 0.06);
+      ctx.stroke();
+    }
+
+    // magnet: a red field ring spinning round him
+    if (puActive('magnet')) {
+      const sp = G.time * 2.4;
+      ctx.save();
+      ctx.translate(g.x, cy);
+      ctx.rotate(sp);
+      ctx.strokeStyle = 'rgba(255,107,94,0.5)';
+      ctx.lineWidth = Math.max(1.2, u * 0.035);
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, u * (0.62 + i * 0.1), u * (0.3 + i * 0.06), 0, i, i + 1.15);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // shield: a glassy bubble he can see himself through
+    if (puActive('shield')) {
+      const pulse = 0.5 + 0.5 * Math.sin(G.time * 5.5);
+      const r = u * 0.98;
+      const bg = ctx.createRadialGradient(g.x - r * 0.3, cy - r * 0.35, r * 0.15, g.x, cy, r);
+      bg.addColorStop(0, 'rgba(214,255,240,0.12)');
+      bg.addColorStop(0.68, 'rgba(111,227,180,0.12)');
+      bg.addColorStop(1, 'rgba(111,227,180,' + (0.34 + 0.14 * pulse).toFixed(3) + ')');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(g.x, cy, r, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(180,255,228,' + (0.45 + 0.25 * pulse).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1.2, u * 0.028);
+      ctx.beginPath();
+      ctx.arc(g.x, cy, r * 0.97, 0, TAU);
+      ctx.stroke();
     }
   }
 
@@ -2852,6 +3263,54 @@
       }
     } else if (c.gear === 'none') {
       // plain top, no bag: the silhouette comes from the garment
+    } else if (c.gear === 'master') {
+      // long teacher's coat: gold collar and centre trim, red sash, wooden pointer in his hand
+      g.strokeStyle = '#8a5a2b';
+      g.lineWidth = 0.042;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(0.15, -0.72);
+      g.lineTo(0.47, -1.74);
+      g.stroke();
+      g.strokeStyle = '#f3e7cc';
+      g.lineWidth = 0.03;
+      g.beginPath();
+      g.moveTo(0.445, -1.67);
+      g.lineTo(0.475, -1.79);
+      g.stroke();
+      const cg2 = g.createLinearGradient(-0.24, -1.36, 0.24, -0.84);
+      cg2.addColorStop(0, c.topD);
+      cg2.addColorStop(0.5, c.top);
+      cg2.addColorStop(1, c.topD);
+      g.fillStyle = cg2;
+      g.beginPath();
+      g.moveTo(-0.215 * TW, -1.36);
+      g.quadraticCurveTo(-0.252 * TW, -1.05, -0.202 * TW, -0.8);
+      g.lineTo(0.202 * TW, -0.8);
+      g.quadraticCurveTo(0.252 * TW, -1.05, 0.215 * TW, -1.36);
+      g.closePath();
+      g.fill();
+      g.fillStyle = c.cap || '#ffd45e';
+      rrPath(-0.198 * TW, -1.395, 0.396 * TW, 0.048, 0.024);
+      g.fill();
+      g.strokeStyle = c.cap || '#ffd45e';
+      g.lineWidth = 0.02;
+      g.beginPath();
+      g.moveTo(0, -1.35);
+      g.lineTo(0, -0.82);
+      g.stroke();
+      g.strokeStyle = c.cape || '#8c1f2a';
+      g.lineWidth = 0.06;
+      g.beginPath();
+      g.moveTo(-0.168 * TW, -1.3);
+      g.lineTo(0.158 * TW, -0.865);
+      g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.2)';
+      g.lineWidth = 0.015;
+      g.beginPath();
+      g.moveTo(-0.168 * TW, -1.3);
+      g.lineTo(0.158 * TW, -0.865);
+      g.stroke();
     } else if (c.gear === 'vest') {
       // dark waistcoat over a galabeya, sash across the back
       const vg = g.createLinearGradient(-0.24, -1.34, 0.24, -0.84);
@@ -3108,6 +3567,35 @@
       g.fillStyle = '#b8342c';
       g.beginPath();
       g.arc(0, -1.627, 0.024, 0, TAU);
+      g.fill();
+    } else if (c.head === 'bald') {
+      // shiny bald crown, grey hair round the sides, ears poking out
+      g.fillStyle = c.hairD || '#9aa0b0';
+      g.beginPath();
+      g.ellipse(-0.118, -1.585, 0.062, 0.088, -0.18, 0, TAU);
+      g.fill();
+      g.beginPath();
+      g.ellipse(0.118, -1.585, 0.062, 0.088, 0.18, 0, TAU);
+      g.fill();
+      g.fillStyle = c.hair || '#cfd3dd';
+      rrPath(-0.138, -1.5, 0.276, 0.075, 0.035);
+      g.fill();
+      const dome = g.createLinearGradient(0, -1.71, 0, -1.44);
+      dome.addColorStop(0, c.skinL || '#e8b47e');
+      dome.addColorStop(0.7, c.skin || '#d9a06a');
+      dome.addColorStop(1, c.skinD || '#b07a48');
+      g.fillStyle = dome;
+      g.beginPath();
+      g.arc(0, -1.552, 0.148, 0, TAU);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.34)';
+      g.beginPath();
+      g.ellipse(-0.05, -1.645, 0.052, 0.03, -0.55, 0, TAU);
+      g.fill();
+      g.fillStyle = c.skinL || '#e8b47e';
+      g.beginPath();
+      g.arc(-0.142, -1.548, 0.027, 0, TAU);
+      g.arc(0.142, -1.548, 0.027, 0, TAU);
       g.fill();
     } else if (c.head === 'band') {
       // short hair with a golden headband whose tails fly back
@@ -3412,6 +3900,9 @@
     for (let i = 0; i < G.coinsArr.length; i++) {
       if (!G.coinsArr[i].taken) list.push({ z: G.coinsArr[i].z, o: G.coinsArr[i] });
     }
+    for (let i = 0; i < G.pickups.length; i++) {
+      list.push({ z: G.pickups[i].z, o: G.pickups[i] });
+    }
     list.sort((a, b) => b.z - a.z);
 
     let drewPlayer = false;
@@ -3421,7 +3912,9 @@
         drawPlayer();
         drewPlayer = true;
       }
-      if (it.o.type) {
+      if (it.o.pu) {
+        drawPickup(it.o);
+      } else if (it.o.type) {
         if (it.o.type === 'train') drawTrain(it.o);
         else if (it.o.type === 'barrier') drawBarrier(it.o);
         else drawGantry(it.o);
@@ -3468,6 +3961,28 @@
         'shopCoins', 'shopBack', 'continueBtn', 'contCost',
       ];
       ids.forEach((id) => (this.el[id] = document.getElementById(id)));
+
+      // power-up chips, built from the definitions so the names and colours never drift
+      this.puEls = {};
+      const bar = document.getElementById('puBar');
+      if (bar) {
+        const icons = {
+          fly: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l9.2 19.2L12 16.4 2.8 20.8z" fill="currentColor"/></svg>',
+          magnet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h4v8a2 2 0 004 0V3h4v8a6 6 0 01-12 0z" fill="currentColor"/><path d="M6 8h4M14 8h4" stroke="rgba(0,0,0,0.45)" stroke-width="2.2"/></svg>',
+          shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="currentColor"/><path d="M8.4 12.2l2.4 2.4 4.6-5" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+          double: '<b>&times;2</b>',
+        };
+        for (let i = 0; i < PU_ORDER.length; i++) {
+          const k = PU_ORDER[i];
+          const d = document.createElement('div');
+          d.className = 'pu-chip';
+          d.setAttribute('data-pu', k);
+          d.style.setProperty('--pu', PU[k].col);
+          d.innerHTML = '<span class="pu-ico">' + icons[k] + '</span><span class="pu-sec">0</span><i class="pu-fill"></i>';
+          bar.appendChild(d);
+          this.puEls[k] = { el: d, sec: d.querySelector('.pu-sec'), fill: d.querySelector('.pu-fill'), last: -1 };
+        }
+      }
 
       this.el.playBtn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -3717,6 +4232,28 @@
       if (G.coins !== this.lastCoins) {
         this.lastCoins = G.coins;
         this.el.coinValue.textContent = fmt(G.coins);
+      }
+    },
+    syncPower() {
+      if (!this.puEls) return;
+      for (let i = 0; i < PU_ORDER.length; i++) {
+        const k = PU_ORDER[i];
+        const o = this.puEls[k];
+        if (!o) continue;
+        const t = puT[k];
+        const on = t > 0.001;
+        if (o.on !== on) {
+          o.on = on;
+          o.el.classList.toggle('on', on);
+          if (!on) o.last = -1;
+        }
+        if (!on) continue;
+        o.fill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, t / PU[k].dur)).toFixed(3) + ')';
+        const sec = Math.ceil(t);
+        if (sec !== o.last) {
+          o.last = sec;
+          o.sec.textContent = sec;
+        }
       }
     },
     toast(msg) {
@@ -4030,6 +4567,25 @@
     addCoin: addCoin,
     coinLine: coinLine,
     coinArc: coinArc,
+    spawnPu(type, lane, z) {
+      return spawnPickup(type, lane == null ? 1 : lane, z == null ? 12 : z);
+    },
+    givePu(k) {
+      givePower(k);
+      return puT[k];
+    },
+    get pu() {
+      return { fly: puT.fly, magnet: puT.magnet, shield: puT.shield, double: puT.double };
+    },
+    get puDefs() {
+      return PU_ORDER.map((k) => ({ id: k, name: PU[k].name, dur: PU[k].dur }));
+    },
+    get pickups() {
+      return G.pickups.map((p) => ({ type: p.type, lane: Math.round(p.x / LANE_W) + 1, z: +p.z.toFixed(1) }));
+    },
+    clearPu() {
+      clearPowers();
+    },
     clearWorld() {
       G.obstacles.length = 0;
       G.coinsArr.length = 0;
