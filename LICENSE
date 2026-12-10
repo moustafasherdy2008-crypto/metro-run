@@ -1,26 +1,34 @@
 حقوق النشر © 2026 مصطفي هاني شردي (Mustafa Hany Sherdy) — كل الحقوق محفوظة.
 
-هذا البرنامج مِلك خاص. الكود والتصميم والرسومات والأيقونات واسم التطبيق كلها مِلك
-مصطفي هاني شردي وحده، ومحمية بحقوق النشر.
+الحقوق هنا بتخص الشغل اللي عمله هو بنفسه ونشره: الكود المصدري اللي كتبه، وتصميم
+التطبيق وترتيبه، واسم التطبيق والهوية اللي اختارها.
 
-ممنوع نسخ الكود أو التصميم أو الرسومات أو إعادة توزيعها، أو استخدام أي جزء منها في
-مشروع تاني، أو تعديلها أو بيعها، إلا بموافقة كتابية مسبقة من صاحب الحق.
+الملفات والمكوّنات اللي مصدرها من برّه — زي المكتبات والخطوط والأصوات والصور وأي
+أصول تانية — مِلك أصحابها وبرخصهم، ومالوش عليها ملكية، وملاحظاتها مكتوبة في قسم
+«ملاحظات الأطراف التالتة» في README.
 
-البرنامج مقدَّم «كما هو» بدون أي ضمان من أي نوع، صريح أو ضمني، بما في ذلك ضمانات
-الصلاحية للبيع أو الملاءمة لغرض معين. وصاحب الحق غير مسؤول عن أي خسارة أو ضرر
-ينتج عن استخدام البرنامج.
+ممنوع نسخ الكود أو التصميم أو الاسم أو الهوية، أو إعادة توزيعها، أو استخدامها في
+مشروع تاني، أو تعديلها أو بيعها، إلا بموافقة كتابية مسبقة منه.
+
+البرنامج متاح «زي ما هو». الكلام في الملف ده بيوصّف ملكيته وحقوقه، ومش صياغة ضمان
+قانوني ولا تعهد بنتيجة معينة، ومش بيغطي أي أصل من برّه.
 
 ---
 
 Copyright © 2026 Mustafa Hany Sherdy. All rights reserved.
 
-This software is proprietary. The code, design, artwork, icons and the app name are the
-sole property of Mustafa Hany Sherdy and are protected by copyright.
+This notice covers what he himself created and published: the source code he wrote,
+the app design and arrangement, and the app name and branding he chose.
 
-Copying, redistributing, reusing any part of the code, design or artwork in another
-project, modifying it or selling it is not allowed without his prior written permission.
+Files and components that came from elsewhere — libraries, fonts, sounds, images and
+any other assets — remain the property of their owners under their own licences. He
+does not claim ownership of them, and their notices are listed in the "Third-party
+notices" section of the README.
 
-The software is provided "as is", without warranty of any kind, express or implied,
-including but not limited to the warranties of merchantability and fitness for a
-particular purpose. In no event shall the owner be liable for any claim, damages or
-other liability arising from the use of the software.
+Copying, redistributing or reusing the code, the design, the name or the branding in
+another project, modifying them or selling them, is not allowed without his prior
+written permission.
+
+The software is provided as is. This file describes his ownership and rights; it is
+not a legal guarantee or a promise of any particular outcome, and it does not cover
+any third-party asset.
