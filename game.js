@@ -574,6 +574,12 @@
     cityChipT = 3.2;
   }
 
+  function hideCity() {
+    const chip = document.getElementById('cityChip');
+    if (chip) chip.classList.remove('show');
+    cityChipT = 0;
+  }
+
   function hexArr(hex) {
     const h = hex.replace('#', '');
     return [
@@ -663,7 +669,11 @@
   function updateEnv(dt) {
     if (env.t < 1) {
       env.t = Math.min(1, env.t + dt / ENV_FADE);
-      if (env.t >= 1) env.prev = env.cur;
+      if (env.t >= 1) {
+        env.prev = env.cur;
+        // the sky is fully this place now, so the pill can name it
+        announceCity(env.cur);
+      }
     }
     if (G.dist >= nextEnvDist) {
       nextEnvDist = G.dist + ENV_EVERY + rand(-25, 25);
@@ -672,7 +682,8 @@
       const nid = ENV_WALK[(wi + 1) % ENV_WALK.length];
       const ni = ENVS.findIndex((e) => e.id === nid);
       startEnv(ni < 0 ? (env.cur + 1) % ENVS.length : ni, false);
-      announceCity(env.cur);
+      // the two skylines are cross-fading, so no name is true right now
+      hideCity();
     }
   }
 
@@ -3932,6 +3943,7 @@
         env.t = t;
       }
       pal = currentPalette();
+      announceCity(i);
       return ENVS[i].id;
     },
     fadeEnv(id, t) {
@@ -3939,6 +3951,7 @@
       if (i < 0) return null;
       startEnv(i, false);
       env.t = t == null ? 0.5 : t;
+      hideCity();
       return ENVS[i].id;
     },
     get env() {
@@ -3954,6 +3967,19 @@
     cities: CITY_CYCLE.slice(),
     get city() {
       return ENVS[env.cur].id;
+    },
+    get cityName() {
+      return ENVS[env.cur].name;
+    },
+    get cityChip() {
+      const chip = document.getElementById('cityChip');
+      return {
+        shown: !!(chip && chip.classList.contains('show')),
+        text: (document.getElementById('cityName') || {}).textContent || '',
+      };
+    },
+    get fadeT() {
+      return env.t;
     },
     chars: CHARS.map((c) => c.id),
     get wallet() {
