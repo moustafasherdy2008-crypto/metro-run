@@ -419,6 +419,142 @@
       lamp: 0.35,
       style: 'lowrise',
     },
+    {
+      id: 'paris',
+      name: 'باريس',
+      skyTop: '#101632',
+      skyMid: '#3b2a5a',
+      skyLow: '#a05a72',
+      skyGlow: '#f0a06a',
+      stars: 0.35,
+      moon: 0.3,
+      sun: 0,
+      sunY: 0.5,
+      far: '#2a2440',
+      near: '#191430',
+      win: 0.34,
+      groundFar: '#3a3552',
+      bed: '#2d2a45',
+      wall: '#272440',
+      wallTop: '#3a3559',
+      pillar: '#332e4e',
+      cityTop: '#2c2748',
+      cityFront: '#221e3c',
+      citySide: '#171430',
+      sleeper: '#2e2a48',
+      rail: '#4a4468',
+      railTop: '#cfc6e8',
+      tint: '#ffd0b0',
+      tintA: 0.05,
+      fog: 0.26,
+      rain: 0,
+      lamp: 0.6,
+      style: 'haussmann',
+      landmark: '#332a4e',
+      landmarkLit: '#ffd07a',
+    },
+    {
+      id: 'giza',
+      name: 'الأهرامات',
+      skyTop: '#1b1a3a',
+      skyMid: '#5c3b52',
+      skyLow: '#d9803f',
+      skyGlow: '#ffcf8a',
+      stars: 0.16,
+      moon: 0,
+      sun: 1,
+      sunY: 0.34,
+      far: '#4a3242',
+      near: '#2e2130',
+      win: 0.16,
+      groundFar: '#8a6a4a',
+      bed: '#6f5438',
+      wall: '#7a5c40',
+      wallTop: '#9a7a56',
+      pillar: '#6a4f36',
+      cityTop: '#6a4a3c',
+      cityFront: '#543a30',
+      citySide: '#3d2a24',
+      sleeper: '#4a3828',
+      rail: '#8a7050',
+      railTop: '#ffe0b0',
+      tint: '#ffd9a0',
+      tintA: 0.1,
+      fog: 0.34,
+      rain: 0,
+      lamp: 0.16,
+      style: 'dunes',
+      landmark: '#3a2a34',
+      landmarkLit: '#ffca7a',
+    },
+    {
+      id: 'london',
+      name: 'لندن',
+      skyTop: '#060a18',
+      skyMid: '#16203a',
+      skyLow: '#2e3d5c',
+      skyGlow: '#54637f',
+      stars: 0.5,
+      moon: 0.5,
+      sun: 0,
+      sunY: 0.5,
+      far: '#1c2438',
+      near: '#111827',
+      win: 0.5,
+      groundFar: '#2a3245',
+      bed: '#232a3a',
+      wall: '#1e2434',
+      wallTop: '#2b3346',
+      pillar: '#252c3e',
+      cityTop: '#242c40',
+      cityFront: '#1a2132',
+      citySide: '#101625',
+      sleeper: '#2a3245',
+      rail: '#455066',
+      railTop: '#c8d4e8',
+      tint: '#8fa8c8',
+      tintA: 0.06,
+      fog: 0.3,
+      rain: 0.08,
+      lamp: 0.9,
+      style: 'dense',
+      landmark: '#39455f',
+      landmarkLit: '#ffd27a',
+    },
+    {
+      id: 'dubai',
+      name: 'دبي',
+      skyTop: '#0a0e24',
+      skyMid: '#2a2050',
+      skyLow: '#7a3f6a',
+      skyGlow: '#e08a6a',
+      stars: 0.4,
+      moon: 0.25,
+      sun: 0,
+      sunY: 0.5,
+      far: '#1e2038',
+      near: '#121426',
+      win: 0.45,
+      groundFar: '#2e3048',
+      bed: '#252740',
+      wall: '#20223a',
+      wallTop: '#2e3150',
+      pillar: '#272a44',
+      cityTop: '#282c46',
+      cityFront: '#1e2136',
+      citySide: '#141628',
+      sleeper: '#2a2e46',
+      rail: '#4a4f6c',
+      railTop: '#d6dcf0',
+      tint: '#ffd0b8',
+      tintA: 0.05,
+      fog: 0.24,
+      rain: 0,
+      lamp: 0.7,
+      style: 'towers',
+      landmark: '#3d4566',
+      landmarkLit: '#bfe8ff',
+    },
   ];
 
   const PAL_KEYS = [
@@ -427,6 +563,16 @@
   ];
 
   const env = { prev: 0, cur: 0, t: 1, index: 0 };
+  let cityChipT = 0;
+
+  function announceCity(i) {
+    const el = document.getElementById('cityName');
+    const chip = document.getElementById('cityChip');
+    if (!el || !chip) return;
+    el.textContent = ENVS[i].name || '';
+    chip.classList.add('show');
+    cityChipT = 3.2;
+  }
 
   function hexArr(hex) {
     const h = hex.replace('#', '');
@@ -489,9 +635,29 @@
   const ENV_FADE = 3.4;
   let nextEnvDist = ENV_EVERY;
 
+  const CITY_CYCLE = ['paris', 'giza', 'london', 'dubai'];
+  const ENV_WALK = ['paris', 'sunset', 'giza', 'night', 'london', 'rain', 'dubai', 'fog', 'dawn', 'day'];
+
+  // Each run opens in the next city of the cycle, so two runs in a row never look the same.
+  // cityIdx is the city the current run (or the menu behind it) is playing; peekCity only looks.
+  let cityIdx = -1;
+
+  function peekCity() {
+    const n = CITY_CYCLE.length;
+    const last = LS.get('metro.city', -1);
+    return typeof last === 'number' && last >= 0 && last < n ? (last + 1) % n : 0;
+  }
+
+  function cityEnvIndex(k) {
+    const i = ENVS.findIndex((e) => e.id === CITY_CYCLE[k]);
+    return i < 0 ? 0 : i;
+  }
+
   function envReset() {
-    startEnv(0, true);
+    if (cityIdx < 0) cityIdx = peekCity();
+    startEnv(cityEnvIndex(cityIdx), true);
     nextEnvDist = ENV_EVERY;
+    announceCity(env.cur);
   }
 
   function updateEnv(dt) {
@@ -501,9 +667,12 @@
     }
     if (G.dist >= nextEnvDist) {
       nextEnvDist = G.dist + ENV_EVERY + rand(-25, 25);
-      let n = ri(0, ENVS.length - 1);
-      if (n === env.cur) n = (n + 1 + ri(0, ENVS.length - 2)) % ENVS.length;
-      startEnv(n, false);
+      // walk a fixed route so a city is always followed by a different mood and city
+      const wi = ENV_WALK.indexOf(ENVS[env.cur].id);
+      const nid = ENV_WALK[(wi + 1) % ENV_WALK.length];
+      const ni = ENVS.findIndex((e) => e.id === nid);
+      startEnv(ni < 0 ? (env.cur + 1) % ENVS.length : ni, false);
+      announceCity(env.cur);
     }
   }
 
@@ -596,9 +765,200 @@
     }
 
     drawSkyline(g, w, hz, 0.9, e.far, 0, 0, e.style, 0);
+    if (e.landmark) drawLandmark(g, w, hz, e);
     drawSkyline(g, w, hz, 1.35, e.near, 1, 1, e.style, e.win);
 
     return c;
+  }
+
+  /* --------- landmark silhouettes: the thing that names the city --------- */
+  function drawLandmark(g, w, hz, e) {
+    const col = e.landmark || e.near;
+    const lit = e.landmarkLit || '#ffd27a';
+    const litA = 0.35 + 0.55 * (e.lamp || 0);
+    g.save();
+
+    if (e.id === 'paris') {
+      // Eiffel Tower, centred, with its arch
+      const cx = w * 0.5;
+      const H = hz * 0.75;
+      const W = w * 0.245;
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(cx - W * 0.5, hz + 2);
+      g.quadraticCurveTo(cx - W * 0.3, hz - H * 0.34, cx - W * 0.115, hz - H * 0.6);
+      g.quadraticCurveTo(cx - W * 0.072, hz - H * 0.8, cx - W * 0.036, hz - H * 0.94);
+      g.lineTo(cx - W * 0.012, hz - H);
+      g.lineTo(cx + W * 0.012, hz - H);
+      g.lineTo(cx + W * 0.036, hz - H * 0.94);
+      g.quadraticCurveTo(cx + W * 0.072, hz - H * 0.8, cx + W * 0.115, hz - H * 0.6);
+      g.quadraticCurveTo(cx + W * 0.3, hz - H * 0.34, cx + W * 0.5, hz + 2);
+      g.lineTo(cx + W * 0.29, hz + 2);
+      g.quadraticCurveTo(cx + W * 0.15, hz - H * 0.22, cx + W * 0.1, hz - H * 0.44);
+      g.quadraticCurveTo(cx, hz - H * 0.54, cx - W * 0.1, hz - H * 0.44);
+      g.quadraticCurveTo(cx - W * 0.15, hz - H * 0.22, cx - W * 0.29, hz + 2);
+      g.closePath();
+      g.fill();
+      // the two decks
+      g.fillRect(cx - W * 0.155, hz - H * 0.61, W * 0.31, Math.max(2, H * 0.018));
+      g.fillRect(cx - W * 0.085, hz - H * 0.79, W * 0.17, Math.max(1.6, H * 0.014));
+      // warm rim light up both legs
+      g.strokeStyle = lit;
+      g.globalAlpha = 0.22 + 0.42 * litA;
+      g.lineWidth = Math.max(1, w * 0.0035);
+      g.beginPath();
+      g.moveTo(cx - W * 0.5, hz + 2);
+      g.quadraticCurveTo(cx - W * 0.3, hz - H * 0.34, cx - W * 0.115, hz - H * 0.6);
+      g.quadraticCurveTo(cx - W * 0.072, hz - H * 0.8, cx - W * 0.012, hz - H);
+      g.moveTo(cx + W * 0.5, hz + 2);
+      g.quadraticCurveTo(cx + W * 0.3, hz - H * 0.34, cx + W * 0.115, hz - H * 0.6);
+      g.quadraticCurveTo(cx + W * 0.072, hz - H * 0.8, cx + W * 0.012, hz - H);
+      g.stroke();
+      g.globalAlpha = 1;
+      g.fillStyle = lit;
+      g.globalAlpha = 0.55 + 0.4 * litA;
+      g.beginPath();
+      g.arc(cx, hz - H * 0.995, Math.max(1.6, w * 0.006), 0, TAU);
+      g.fill();
+      g.globalAlpha = 1;
+    } else if (e.id === 'giza') {
+      // three pyramids on the sand
+      const pyr = (ax, halfW, Hh, shift) => {
+        g.fillStyle = col;
+        g.beginPath();
+        g.moveTo(ax - halfW, hz + 2);
+        g.lineTo(ax, hz - Hh);
+        g.lineTo(ax + halfW, hz + 2);
+        g.closePath();
+        g.fill();
+        // sunlit face
+        g.fillStyle = lit;
+        g.globalAlpha = 0.16 + 0.1 * litA;
+        g.beginPath();
+        g.moveTo(ax, hz - Hh);
+        g.lineTo(ax + halfW, hz + 2);
+        g.lineTo(ax + halfW * 0.06 + shift, hz + 2);
+        g.closePath();
+        g.fill();
+        g.globalAlpha = 1;
+      };
+      pyr(w * 0.34, w * 0.235, hz * 0.52, 0);
+      pyr(w * 0.72, w * 0.15, hz * 0.36, 0);
+      pyr(w * 0.12, w * 0.085, hz * 0.22, 0);
+    } else if (e.id === 'london') {
+      // Big Ben
+      const bx = w * 0.3;
+      const bw = Math.max(10, w * 0.072);
+      const bh = hz * 0.56;
+      g.fillStyle = col;
+      g.fillRect(bx - bw * 0.5, hz - bh, bw, bh + 2);
+      // clock stage
+      g.fillRect(bx - bw * 0.62, hz - bh - hz * 0.1, bw * 1.24, hz * 0.1);
+      // spire
+      g.beginPath();
+      g.moveTo(bx - bw * 0.62, hz - bh - hz * 0.1);
+      g.lineTo(bx, hz - bh - hz * 0.26);
+      g.lineTo(bx + bw * 0.62, hz - bh - hz * 0.1);
+      g.closePath();
+      g.fill();
+      g.fillRect(bx - 1.2, hz - bh - hz * 0.3, 2.4, hz * 0.05);
+      // clock face
+      const cy = hz - bh - hz * 0.05;
+      const cr = Math.max(3.2, bw * 0.3);
+      g.fillStyle = lit;
+      g.globalAlpha = 0.5 + 0.45 * litA;
+      g.beginPath();
+      g.arc(bx, cy, cr, 0, TAU);
+      g.fill();
+      g.globalAlpha = 1;
+      g.strokeStyle = col;
+      g.lineWidth = Math.max(1, cr * 0.22);
+      g.beginPath();
+      g.moveTo(bx, cy);
+      g.lineTo(bx, cy - cr * 0.62);
+      g.moveTo(bx, cy);
+      g.lineTo(bx + cr * 0.46, cy + cr * 0.2);
+      g.stroke();
+      // London Eye
+      const ex = w * 0.72;
+      const ey = hz - hz * 0.34;
+      const er = Math.max(16, w * 0.155);
+      g.strokeStyle = col;
+      g.lineWidth = Math.max(2.4, w * 0.011);
+      g.beginPath();
+      g.arc(ex, ey, er, 0, TAU);
+      g.stroke();
+      g.lineWidth = Math.max(1, w * 0.004);
+      g.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU;
+        g.moveTo(ex, ey);
+        g.lineTo(ex + Math.cos(a) * er, ey + Math.sin(a) * er);
+      }
+      g.stroke();
+      // capsules
+      g.fillStyle = lit;
+      g.globalAlpha = 0.35 + 0.4 * litA;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU;
+        g.beginPath();
+        g.arc(ex + Math.cos(a) * er, ey + Math.sin(a) * er, Math.max(1.1, er * 0.055), 0, TAU);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      // legs
+      g.strokeStyle = col;
+      g.lineWidth = Math.max(2, w * 0.008);
+      g.beginPath();
+      g.moveTo(ex - er * 0.42, hz + 2);
+      g.lineTo(ex, ey);
+      g.lineTo(ex + er * 0.42, hz + 2);
+      g.stroke();
+    } else if (e.id === 'dubai') {
+      // Burj Khalifa: stepped spire
+      const cx = w * 0.54;
+      const H = hz * 0.9;
+      const steps = [
+        [0.088, 0.34],
+        [0.066, 0.55],
+        [0.048, 0.72],
+        [0.03, 0.87],
+        [0.016, 0.96],
+      ];
+      g.fillStyle = col;
+      for (let i = 0; i < steps.length; i++) {
+        const halfW = w * steps[i][0];
+        const topY = hz - H * steps[i][1];
+        const botY = i === 0 ? hz + 2 : hz - H * steps[i - 1][1];
+        g.fillRect(cx - halfW, topY, halfW * 2, botY - topY);
+      }
+      // needle spire
+      g.fillRect(cx - 1.1, hz - H * 1.0, 2.2, H * 0.1);
+      // lit bands up the shaft
+      g.fillStyle = lit;
+      g.globalAlpha = 0.18 + 0.26 * litA;
+      for (let i = 0; i < 22; i++) {
+        const h2 = hash(i * 4.7);
+        const yy = hz - H * (0.1 + h2 * 0.74);
+        const ww = w * (0.062 - 0.042 * h2);
+        if (hash(i * 9.3) > 0.4) g.fillRect(cx - ww, yy, ww * 2, 1.5);
+      }
+      // beacon at the tip
+      const by = hz - H * 1.0;
+      const bg2 = g.createRadialGradient(cx, by, 0.5, cx, by, Math.max(9, w * 0.05));
+      bg2.addColorStop(0, 'rgba(191,232,255,' + (0.55 + 0.35 * litA).toFixed(3) + ')');
+      bg2.addColorStop(1, 'rgba(191,232,255,0)');
+      g.globalAlpha = 1;
+      g.fillStyle = bg2;
+      g.fillRect(cx - w * 0.05, by - w * 0.05, w * 0.1, w * 0.1);
+      g.fillStyle = '#eaf8ff';
+      g.beginPath();
+      g.arc(cx, by, Math.max(1.3, w * 0.0045), 0, TAU);
+      g.fill();
+      g.globalAlpha = 1;
+    }
+
+    g.restore();
   }
 
   function drawSkyline(g, w, hz, scale, color, seedOff, winLayer, style, winAlpha) {
@@ -607,6 +967,8 @@
       dense: [0.03, 0.045, 0.13, 0.38],
       lowrise: [0.08, 0.09, 0.03, 0.13],
       industrial: [0.06, 0.08, 0.05, 0.17],
+      haussmann: [0.05, 0.05, 0.045, 0.085],
+      dunes: [0.15, 0.14, 0.008, 0.028],
     }[style] || [0.045, 0.075, 0.1, 0.34];
 
     let x = -40;
@@ -676,6 +1038,7 @@
     hitAt: 0,
     hintT: 0,
     started: false,
+    runToken: 0,
   };
 
   const P = {
@@ -715,6 +1078,7 @@
     G.flash = 0;
     G.time = 0;
     G.invuln = 0;
+    contCount = 0;
     G.hintT = 2.6;
     cam.x = 0;
     resetPlayer();
@@ -1049,16 +1413,24 @@
     }, 640);
   }
 
-  const CONTINUE_COST = 10;
+  // the price climbs with every continue inside the same run: 10, 40, 100, 190, 310 ...
+  let contCount = 0;
+
+  function continueCost() {
+    const n = contCount;
+    return 15 * n * n + 15 * n + 10;
+  }
 
   function canContinue() {
-    return G.state === 'over' && wallet() >= CONTINUE_COST;
+    return G.state === 'over' && wallet() >= continueCost();
   }
 
   function continueRun() {
     if (G.state !== 'over') return false;
-    if (wallet() < CONTINUE_COST) return false;
-    setWallet(wallet() - CONTINUE_COST);
+    const price = continueCost();
+    if (wallet() < price) return false;
+    setWallet(wallet() - price);
+    contCount++;
     G.obstacles.length = 0;
     G.coinsArr.length = 0;
     G.particles.length = 0;
@@ -1137,6 +1509,13 @@
     updateEnv(dt);
 
     if (G.hintT > 0) G.hintT -= dt;
+    if (cityChipT > 0) {
+      cityChipT -= dt;
+      if (cityChipT <= 0) {
+        const chip = document.getElementById('cityChip');
+        if (chip) chip.classList.remove('show');
+      }
+    }
 
     // lane movement
     const targetX = laneX(P.lane);
@@ -1544,8 +1923,10 @@
     const BG = 9;
     const off = G.dist % BG;
     const style = pal.style;
-    const hMin = style === 'dense' ? 7 : style === 'lowrise' ? 3.5 : style === 'industrial' ? 4.5 : 5;
-    const hVar = style === 'dense' ? 17 : style === 'lowrise' ? 6 : style === 'industrial' ? 8 : 13;
+    const hMin = style === 'dense' ? 7 : style === 'lowrise' ? 3.5 : style === 'industrial' ? 4.5
+      : style === 'haussmann' ? 2.8 : style === 'dunes' ? 2.2 : 5;
+    const hVar = style === 'dense' ? 17 : style === 'lowrise' ? 6 : style === 'industrial' ? 8
+      : style === 'haussmann' ? 4.5 : style === 'dunes' ? 3.4 : 13;
     for (let i = 0; i < 17; i++) {
       const z = i * BG - off;
       if (z < -CAM_BACK + 2.5) continue;
@@ -1925,6 +2306,71 @@
       gear: 'none', lower: 'coat',
       torso: 0.92, legW: 0.132, armW: 0.086, shoulder: 0.174, hipX: 0.098,
     },
+    {
+      id: 'farfour',
+      name: 'فرفور',
+      price: 2500,
+      top: '#d23a3a', topD: '#8f1f2a', topL: '#f06a5a',
+      pant: '#1f2740', pantD: '#141a2c',
+      skin: '#d9a06a', skinD: '#b07a48', skinL: '#e8b47e',
+      pack: '#ffc33d', packD: '#c9962a',
+      cape: '#8f1f2a', capeD: '#5e1119', capeL: '#ffc33d',
+      hair: '#17110e',
+      head: 'band', cap: '#ffc33d', capD: '#c9962a', tie: '#8f1f2a',
+      shoe: '#ffd45e', shoeD: '#c9962a',
+      gear: 'hero', lower: 'pants',
+      torso: 1.1, legW: 0.182, armW: 0.116, shoulder: 0.225, hipX: 0.122,
+    },
+    {
+      id: 'lulu',
+      name: 'لولو',
+      price: 3000,
+      top: '#f0bb3c', topD: '#b8830f', topL: '#ffd873',
+      pant: '#f0bb3c', pantD: '#b8830f',
+      skirt: '#f0bb3c', skirtD: '#c08d16',
+      skin: '#f3c9a2', skinD: '#d9a67c', skinL: '#fbdcbc',
+      pack: '#ffe9a8', packD: '#c9962a',
+      cape: '#ffcf4d', capeD: '#c08d16', capeL: '#fff0c0',
+      hair: '#e8b53a', hairD: '#a9741a',
+      head: 'longhair', cap: '#ffe9a8', capD: '#c9962a', tie: '#fff0c0',
+      shoe: '#ffd45e', shoeD: '#b8830f',
+      gear: 'cape', lower: 'skirt',
+      capeTop: -1.33, capeBot: -0.8, capeW: 0.238, capeSh: 0.2,
+      sparkle: '#fff6cf',
+      torso: 0.9, legW: 0.142, armW: 0.092, shoulder: 0.184, hipX: 0.102,
+    },
+    {
+      id: 'kahraman',
+      name: 'كهرمان',
+      price: 10000,
+      top: '#ffd45e', topD: '#c9962a', topL: '#ffe9a8',
+      pant: '#f2b93d', pantD: '#b8830f',
+      skirt: '#3a1a52', skirtD: '#260f38',
+      skin: '#e8b98e', skinD: '#c2936a', skinL: '#f2c9a1',
+      pack: '#ffd45e', packD: '#c9962a',
+      cape: '#4a1f6b', capeD: '#2a0f42', capeL: '#ffd45e',
+      hair: '#1d1410',
+      head: 'crown', cap: '#ffd45e', capD: '#c9962a', tie: '#b8342c',
+      shoe: '#ffd45e', shoeD: '#b8830f',
+      gear: 'legend', lower: 'coat', aura: '#ffd45e', armor: '#ffd45e', armorD: '#c9962a',
+      torso: 1.04, legW: 0.168, armW: 0.108, shoulder: 0.212, hipX: 0.116,
+    },
+    {
+      id: 'almaz',
+      name: 'ألماز',
+      price: 15000,
+      top: '#eaf7ff', topD: '#a9d3e8', topL: '#ffffff',
+      pant: '#dff2fb', pantD: '#a9d3e8',
+      skirt: '#eaf7ff', skirtD: '#b9dcee',
+      skin: '#f0c9a4', skinD: '#d3a077', skinL: '#fbdcbb',
+      pack: '#bfe9ff', packD: '#7fb8d8',
+      cape: '#bfe6f7', capeD: '#7fb8d8', capeL: '#ffffff',
+      hair: '#cfe9f6', hairD: '#8fbcd4',
+      head: 'tiara', cap: '#dff4ff', capD: '#8fc4dd', tie: '#7fd4ff',
+      shoe: '#eaf8ff', shoeD: '#a9d3e8',
+      gear: 'legend', lower: 'robe', aura: '#9fe8ff', armor: '#e6f8ff', armorD: '#9fc9de',
+      torso: 0.97, legW: 0.156, armW: 0.1, shoulder: 0.196, hipX: 0.11,
+    },
   ];
 
   let activeChar = CHARS[0];
@@ -2096,6 +2542,44 @@
     g.lineCap = 'round';
     g.lineJoin = 'round';
 
+    if (c.aura) {
+      const pulse = 0.5 + 0.5 * Math.sin((P.phase || 0) * 2.2);
+      const ag = g.createRadialGradient(0, -1.0, 0.12, 0, -1.0, 1.08);
+      ag.addColorStop(0, c.aura);
+      ag.addColorStop(0.5, c.aura);
+      ag.addColorStop(1, 'rgba(0,0,0,0)');
+      g.save();
+      g.globalAlpha = 0.22 + 0.12 * pulse;
+      g.fillStyle = ag;
+      g.beginPath();
+      g.arc(0, -1.0, 1.08, 0, TAU);
+      g.fill();
+      g.restore();
+    }
+
+    if (c.sparkle) {
+      // glitter orbiting the runner
+      const n = 7;
+      g.save();
+      for (let i = 0; i < n; i++) {
+        const t = (P.phase || 0) * 0.9 + i * 2.4;
+        const rr = 0.42 + 0.16 * Math.sin(t * 1.3 + i);
+        const sx = Math.sin(t + i * 1.7) * rr * 1.15;
+        const sy = -0.95 + Math.cos(t * 1.1 + i * 2.1) * 0.5;
+        const sz = 0.035 + 0.022 * Math.abs(Math.sin(t * 2 + i));
+        g.globalAlpha = 0.42 + 0.36 * Math.abs(Math.sin(t * 1.6 + i));
+        g.fillStyle = c.sparkle;
+        g.beginPath();
+        g.moveTo(sx, sy - sz * 2.1);
+        g.quadraticCurveTo(sx + sz * 0.32, sy - sz * 0.32, sx + sz * 2.1, sy);
+        g.quadraticCurveTo(sx + sz * 0.32, sy + sz * 0.32, sx, sy + sz * 2.1);
+        g.quadraticCurveTo(sx - sz * 0.32, sy + sz * 0.32, sx - sz * 2.1, sy);
+        g.quadraticCurveTo(sx - sz * 0.32, sy - sz * 0.32, sx, sy - sz * 2.1);
+        g.fill();
+      }
+      g.restore();
+    }
+
     /* ---------------- legs / lower garment ---------------- */
     const liftL = air ? 0.46 : Math.max(0, sw) * 0.18;
     const liftR = air ? 0.32 : Math.max(0, -sw) * 0.18;
@@ -2128,12 +2612,13 @@
       drawShoe(x * 1.02, footY, shoeCol);
     };
 
-    if (c.lower === 'robe' || c.lower === 'dress' || c.lower === 'coat') {
+    if (c.lower === 'robe' || c.lower === 'dress' || c.lower === 'coat' || c.lower === 'skirt') {
       const robe = c.lower === 'robe';
       const coat = c.lower === 'coat';
-      const hem = robe ? -0.145 : coat ? -0.44 : -0.35;
-      const flare = robe ? 0.29 : coat ? 0.235 : 0.3;
-      const waist = robe ? 0.205 : coat ? 0.19 : 0.185;
+      const skirt = c.lower === 'skirt';
+      const hem = robe ? -0.145 : coat ? -0.44 : skirt ? -0.4 : -0.35;
+      const flare = robe ? 0.29 : coat ? 0.235 : skirt ? 0.265 : 0.3;
+      const waist = robe ? 0.205 : coat ? 0.19 : skirt ? 0.172 : 0.185;
       const sway = Math.sin(ph) * 0.017;
       const gg = g.createLinearGradient(-flare * TW, -0.95, flare * TW, hem);
       gg.addColorStop(0, c.skirtD || c.pantD);
@@ -2158,6 +2643,20 @@
       g.moveTo(sway * 0.5, -0.9);
       g.lineTo(sway, hem + 0.03);
       g.stroke();
+      if (skirt) {
+        // pleats
+        g.strokeStyle = 'rgba(0,0,0,0.16)';
+        g.lineWidth = 0.014;
+        for (let i = -2; i <= 2; i++) {
+          g.beginPath();
+          g.moveTo(i * 0.062 * TW, -0.92);
+          g.lineTo(i * 0.088 * TW + sway, hem + 0.02);
+          g.stroke();
+        }
+        g.fillStyle = 'rgba(255,255,255,0.22)';
+        rrPath(-flare * TW + sway, hem - 0.03, flare * 2 * TW, 0.03, 0.014);
+        g.fill();
+      }
       if (coat) {
         // coat vent + lapel shading
         g.strokeStyle = 'rgba(0,0,0,0.22)';
@@ -2230,7 +2729,117 @@
     drawArm(c.shoulder, 1, HOOD);
 
     /* ---------------- gear ---------------- */
-    if (c.gear === 'none') {
+    if (c.gear === 'legend') {
+      const fl = Math.sin(ph * 1.5) * 0.03 + (air ? 0.08 : 0);
+      const capeTop = -1.36;
+      const capeBot = -0.34 + fl;
+      const cw = 0.34;
+      const cg = g.createLinearGradient(-cw * TW, capeTop, cw * TW, capeBot);
+      cg.addColorStop(0, c.capeD);
+      cg.addColorStop(0.42, c.cape);
+      cg.addColorStop(1, c.capeD);
+      g.beginPath();
+      g.moveTo(-0.225 * TW, capeTop);
+      g.quadraticCurveTo(-cw * TW - 0.03, -0.95, -cw * TW + fl * 0.7, capeBot);
+      g.quadraticCurveTo(0, capeBot + 0.1, cw * TW + fl * 0.7, capeBot);
+      g.quadraticCurveTo(cw * TW + 0.03, -0.95, 0.225 * TW, capeTop);
+      g.closePath();
+      g.fillStyle = cg;
+      g.fill();
+      g.strokeStyle = c.capeL || '#ffd45e';
+      g.lineWidth = 0.026;
+      g.stroke();
+      const ARM = c.armor || '#ffd45e';
+      const ARMD = c.armorD || '#c9962a';
+      g.fillStyle = ARM;
+      rrPath(-0.262 * TW, -1.375, 0.092 * TW, 0.125, 0.036);
+      g.fill();
+      rrPath(0.17 * TW, -1.375, 0.092 * TW, 0.125, 0.036);
+      g.fill();
+      g.fillStyle = ARMD;
+      rrPath(-0.258 * TW, -1.29, 0.084 * TW, 0.022, 0.011);
+      g.fill();
+      rrPath(0.174 * TW, -1.29, 0.084 * TW, 0.022, 0.011);
+      g.fill();
+      g.fillStyle = ARM;
+      g.beginPath();
+      g.arc(0, -1.15, 0.072, 0, TAU);
+      g.fill();
+      g.fillStyle = c.tie || '#f5911f';
+      g.beginPath();
+      g.arc(0, -1.15, 0.042, 0, TAU);
+      g.fill();
+      g.fillStyle = ARMD;
+      g.beginPath();
+      g.arc(0, -1.15, 0.02, 0, TAU);
+      g.fill();
+      g.strokeStyle = ARM;
+      g.lineWidth = 0.014;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU;
+        g.beginPath();
+        g.moveTo(Math.cos(a) * 0.078, -1.15 + Math.sin(a) * 0.078);
+        g.lineTo(Math.cos(a) * 0.108, -1.15 + Math.sin(a) * 0.108);
+        g.stroke();
+      }
+    } else if (c.gear === 'cape' || c.gear === 'hero') {
+      const hero = c.gear === 'hero';
+      const fl = Math.sin(ph * 1.7) * 0.028 + (air ? 0.07 : 0);
+      const capeTop = c.capeTop != null ? c.capeTop : -1.35;
+      const capeBot = (c.capeBot != null ? c.capeBot : (hero ? -0.5 : -0.44)) + fl;
+      const cw = c.capeW != null ? c.capeW : (hero ? 0.315 : 0.275);
+      const capeSh = c.capeSh != null ? c.capeSh : 0.215;
+      const cg = g.createLinearGradient(-cw * TW, capeTop, cw * TW, capeBot);
+      cg.addColorStop(0, c.capeD);
+      cg.addColorStop(0.4, c.cape);
+      cg.addColorStop(1, c.capeD);
+      g.beginPath();
+      g.moveTo(-capeSh * TW, capeTop);
+      g.quadraticCurveTo(-cw * TW - 0.02, -0.98, -cw * TW + fl * 0.6, capeBot);
+      g.quadraticCurveTo(0, capeBot + 0.085, cw * TW + fl * 0.6, capeBot);
+      g.quadraticCurveTo(cw * TW + 0.02, -0.98, capeSh * TW, capeTop);
+      g.closePath();
+      g.fillStyle = cg;
+      g.fill();
+      g.strokeStyle = c.capeL || 'rgba(255,255,255,0.3)';
+      g.lineWidth = 0.02;
+      g.stroke();
+      // collar roll
+      g.fillStyle = c.capeD;
+      rrPath(-0.238 * TW, -1.4, 0.476 * TW, 0.078, 0.036);
+      g.fill();
+      if (hero) {
+        // gold shoulder guards + medallion
+        g.fillStyle = '#ffd45e';
+        rrPath(-0.252 * TW, -1.365, 0.082 * TW, 0.115, 0.032);
+        g.fill();
+        rrPath(0.17 * TW, -1.365, 0.082 * TW, 0.115, 0.032);
+        g.fill();
+        g.fillStyle = '#ffd45e';
+        g.beginPath();
+        g.arc(0, -1.17, 0.055, 0, TAU);
+        g.fill();
+        g.fillStyle = c.capeD;
+        g.beginPath();
+        g.arc(0, -1.17, 0.028, 0, TAU);
+        g.fill();
+      } else {
+        // big bow at the waist
+        g.fillStyle = c.capeL || '#f6e3c0';
+        g.beginPath();
+        g.moveTo(0, -1.02);
+        g.quadraticCurveTo(-0.11, -1.11, -0.115, -0.99);
+        g.quadraticCurveTo(-0.11, -0.9, 0, -1.0);
+        g.quadraticCurveTo(0.11, -0.9, 0.115, -0.99);
+        g.quadraticCurveTo(0.11, -1.11, 0, -1.02);
+        g.closePath();
+        g.fill();
+        g.fillStyle = c.capeD;
+        g.beginPath();
+        g.arc(0, -1.0, 0.026, 0, TAU);
+        g.fill();
+      }
+    } else if (c.gear === 'none') {
       // plain top, no bag: the silhouette comes from the garment
     } else if (c.gear === 'vest') {
       // dark waistcoat over a galabeya, sash across the back
@@ -2385,6 +2994,134 @@
       g.fillStyle = c.tie || PACK;
       rrPath(-0.046, -1.672, 0.092, 0.042, 0.021);
       g.fill();
+    } else if (c.head === 'crown') {
+      g.fillStyle = HAIR;
+      g.beginPath();
+      g.arc(0, -1.552, 0.144, 0, TAU);
+      g.fill();
+      g.fillStyle = c.skinL;
+      g.beginPath();
+      g.arc(-0.141, -1.548, 0.026, 0, TAU);
+      g.arc(0.141, -1.548, 0.026, 0, TAU);
+      g.fill();
+      const cg2 = g.createLinearGradient(-0.16, -1.86, 0.16, -1.6);
+      cg2.addColorStop(0, '#ffe9a8');
+      cg2.addColorStop(0.45, c.cap);
+      cg2.addColorStop(1, c.capD);
+      g.fillStyle = cg2;
+      g.beginPath();
+      g.moveTo(-0.15, -1.6);
+      g.lineTo(-0.15, -1.72);
+      g.lineTo(-0.098, -1.665);
+      g.lineTo(-0.05, -1.79);
+      g.lineTo(0, -1.67);
+      g.lineTo(0.05, -1.79);
+      g.lineTo(0.098, -1.665);
+      g.lineTo(0.15, -1.72);
+      g.lineTo(0.15, -1.6);
+      g.closePath();
+      g.fill();
+      g.fillStyle = c.capD;
+      rrPath(-0.152, -1.625, 0.304, 0.032, 0.016);
+      g.fill();
+      g.fillStyle = c.tie || '#b8342c';
+      g.beginPath();
+      g.arc(0, -1.612, 0.026, 0, TAU);
+      g.arc(-0.09, -1.612, 0.018, 0, TAU);
+      g.arc(0.09, -1.612, 0.018, 0, TAU);
+      g.fill();
+    } else if (c.head === 'tiara') {
+      // crystal tiara
+      g.fillStyle = HAIR;
+      g.beginPath();
+      g.arc(0, -1.552, 0.143, 0, TAU);
+      g.fill();
+      g.fillStyle = c.skinL;
+      g.beginPath();
+      g.arc(-0.14, -1.548, 0.026, 0, TAU);
+      g.arc(0.14, -1.548, 0.026, 0, TAU);
+      g.fill();
+      g.fillStyle = c.cap;
+      rrPath(-0.148, -1.63, 0.296, 0.03, 0.015);
+      g.fill();
+      const gems = [[-0.1, -1.672, 0.036], [0, -1.726, 0.05], [0.1, -1.672, 0.036]];
+      for (let i = 0; i < gems.length; i++) {
+        const gx = gems[i][0];
+        const gy = gems[i][1];
+        const gr = gems[i][2];
+        g.fillStyle = i === 1 ? '#ffffff' : c.cap;
+        g.beginPath();
+        g.moveTo(gx, gy - gr);
+        g.lineTo(gx + gr * 0.72, gy);
+        g.lineTo(gx, gy + gr);
+        g.lineTo(gx - gr * 0.72, gy);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = c.capD;
+        g.lineWidth = 0.012;
+        g.stroke();
+      }
+      g.fillStyle = 'rgba(127,212,255,0.75)';
+      g.beginPath();
+      g.arc(0, -1.726, 0.016, 0, TAU);
+      g.fill();
+    } else if (c.head === 'longhair') {
+      // long wavy hair with a gold band
+      const swayH = Math.sin(ph * 0.9) * 0.02;
+      g.fillStyle = HAIR;
+      g.beginPath();
+      g.moveTo(-0.155, -1.63);
+      g.quadraticCurveTo(-0.2, -1.42, -0.165 + swayH, -1.16);
+      g.quadraticCurveTo(-0.09, -1.1, 0, -1.12);
+      g.quadraticCurveTo(0.09, -1.1, 0.165 + swayH, -1.16);
+      g.quadraticCurveTo(0.2, -1.42, 0.155, -1.63);
+      g.quadraticCurveTo(0, -1.74, -0.155, -1.63);
+      g.closePath();
+      g.fill();
+      if (c.hairD) {
+        g.strokeStyle = c.hairD;
+        g.lineWidth = 0.018;
+        g.stroke();
+      }
+      g.fillStyle = 'rgba(255,255,255,0.09)';
+      g.beginPath();
+      g.moveTo(-0.06, -1.66);
+      g.quadraticCurveTo(-0.11, -1.4, -0.09 + swayH, -1.2);
+      g.quadraticCurveTo(-0.05, -1.4, -0.02, -1.66);
+      g.closePath();
+      g.fill();
+      // gold band
+      g.fillStyle = c.cap || '#ffd45e';
+      rrPath(-0.158, -1.645, 0.316, 0.036, 0.018);
+      g.fill();
+      g.fillStyle = '#b8342c';
+      g.beginPath();
+      g.arc(0, -1.627, 0.024, 0, TAU);
+      g.fill();
+    } else if (c.head === 'band') {
+      // short hair with a golden headband whose tails fly back
+      g.fillStyle = HAIR;
+      g.beginPath();
+      g.arc(0, -1.552, 0.145, 0, TAU);
+      g.fill();
+      g.fillStyle = c.skinL;
+      g.beginPath();
+      g.arc(-0.142, -1.548, 0.027, 0, TAU);
+      g.arc(0.142, -1.548, 0.027, 0, TAU);
+      g.fill();
+      g.fillStyle = c.cap || '#ffc33d';
+      rrPath(-0.15, -1.622, 0.3, 0.042, 0.02);
+      g.fill();
+      // tails
+      const tw2 = Math.sin(ph * 1.5) * 0.03;
+      g.strokeStyle = c.tie || '#8f1f2a';
+      g.lineWidth = 0.028;
+      g.beginPath();
+      g.moveTo(-0.145, -1.612);
+      g.quadraticCurveTo(-0.235, -1.6 + tw2, -0.28, -1.53 + tw2);
+      g.moveTo(0.145, -1.612);
+      g.quadraticCurveTo(0.235, -1.6 - tw2, 0.28, -1.53 - tw2);
+      g.stroke();
     } else if (c.head === 'spike') {
       // spiky hair: a jagged crown, widest at the tips
       g.fillStyle = HAIR;
@@ -2717,7 +3454,7 @@
         'overScore', 'overBest', 'overCoins', 'recordTag', 'againBtn',
         'menuBtn', 'toast', 'overBadge', 'overWallet',
         'shopBtn', 'barName', 'barCoins', 'shopScreen', 'shopGrid',
-        'shopCoins', 'shopBack', 'continueBtn',
+        'shopCoins', 'shopBack', 'continueBtn', 'contCost',
       ];
       ids.forEach((id) => (this.el[id] = document.getElementById(id)));
 
@@ -2730,7 +3467,7 @@
         e.stopPropagation();
         Sfx.unlock();
         if (!canContinue()) {
-          this.toast('ناقصك ' + fmt(Math.max(0, CONTINUE_COST - wallet())) + ' عملة');
+          this.toast('ناقصك ' + fmt(Math.max(0, continueCost() - wallet())) + ' عملة');
           return;
         }
         continueRun();
@@ -2955,7 +3692,9 @@
     syncContinue() {
       const b = this.el.continueBtn;
       if (!b) return;
-      const ok = wallet() >= CONTINUE_COST;
+      const price = continueCost();
+      if (this.el.contCost) this.el.contCost.textContent = fmt(price);
+      const ok = wallet() >= price;
       b.classList.toggle('short', !ok);
       b.setAttribute('aria-disabled', ok ? 'false' : 'true');
     },
@@ -2981,6 +3720,8 @@
   /* --------------------------------------------------------- control */
   function startRun() {
     Sfx.unlock();
+    cityIdx = peekCity();
+    LS.set('metro.city', cityIdx);
     resetRun();
     G.state = 'play';
     UI.hideAll();
@@ -3210,6 +3951,10 @@
       };
     },
     envs: ENVS.map((e) => e.id),
+    cities: CITY_CYCLE.slice(),
+    get city() {
+      return ENVS[env.cur].id;
+    },
     chars: CHARS.map((c) => c.id),
     get wallet() {
       return wallet();
@@ -3233,6 +3978,12 @@
     },
     continueRun: continueRun,
     canContinue: canContinue,
+    get continueCost() {
+      return continueCost();
+    },
+    get continues() {
+      return contCount;
+    },
     get invuln() {
       return G.invuln;
     },

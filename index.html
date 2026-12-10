@@ -44,6 +44,10 @@
     </div>
   </div>
 
+  <div class="city-chip" id="cityChip" aria-live="polite">
+    <i aria-hidden="true"></i><span id="cityName"></span>
+  </div>
+
   <button class="icon-btn" id="muteBtn" type="button" aria-label="الصوت" aria-pressed="false">
     <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/>
@@ -145,7 +149,7 @@
 
     <button class="btn primary" id="continueBtn" type="button">
       <span>كمّل اللعب</span>
-      <span class="btn-cost"><span class="coin-ico" aria-hidden="true"><i></i></span>10</span>
+      <span class="btn-cost"><span class="coin-ico" aria-hidden="true"><i></i></span><span id="contCost">10</span></span>
     </button>
     <button class="btn ghost" id="againBtn" type="button">العب تاني</button>
     <button class="btn ghost" id="menuBtn" type="button">القائمة</button>
