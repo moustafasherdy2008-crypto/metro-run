@@ -41,7 +41,7 @@
   const Sfx = {
     ctx: null,
     master: null,
-    muted: !!LS.get('metro.muted', false),
+    muted: LS.get('metro.muted', false) === true,
     init() {
       if (this.ctx) return;
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -57,7 +57,37 @@
     },
     unlock() {
       this.init();
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      const c = this.ctx;
+      if (!c) return;
+      if (c.state !== 'running') {
+        try {
+          const pr = c.resume();
+          if (pr && pr.catch) pr.catch(() => {});
+        } catch (e) {}
+      }
+      // iOS keeps the audio hardware asleep until a buffer has actually played
+      // inside the gesture, so play one silent sample the first time
+      if (!this._primed) {
+        try {
+          const b = c.createBuffer(1, 1, c.sampleRate || 44100);
+          const src = c.createBufferSource();
+          src.buffer = b;
+          src.connect(c.destination);
+          src.start(0);
+          this._primed = true;
+        } catch (e) {}
+      }
+    },
+    // called on every later interaction and when the page comes back; it never
+    // creates the context itself, because only a real gesture may do that
+    wake() {
+      if (!this.ctx) return;
+      if (this.ctx.state !== 'running') {
+        try {
+          const pr = this.ctx.resume();
+          if (pr && pr.catch) pr.catch(() => {});
+        } catch (e) {}
+      }
     },
     setMuted(m) {
       this.muted = !!m;
@@ -67,6 +97,12 @@
     tone(freq, dur, o) {
       o = o || {};
       if (!this.ctx || this.muted) return;
+      if (this.ctx.state !== 'running') {
+        try {
+          const pr = this.ctx.resume();
+          if (pr && pr.catch) pr.catch(() => {});
+        } catch (e) {}
+      }
       const t0 = this.ctx.currentTime + (o.delay || 0);
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
@@ -85,6 +121,12 @@
     noise(dur, o) {
       o = o || {};
       if (!this.ctx || this.muted) return;
+      if (this.ctx.state !== 'running') {
+        try {
+          const pr = this.ctx.resume();
+          if (pr && pr.catch) pr.catch(() => {});
+        } catch (e) {}
+      }
       const t0 = this.ctx.currentTime + (o.delay || 0);
       const sr = this.ctx.sampleRate;
       const n = Math.max(1, Math.floor(sr * dur));
@@ -173,6 +215,19 @@
       this.noise(0.1, { gain: 0.07, f0: 2600, f1: 900, q: 1.2 });
     },
   };
+
+  // iOS Safari only starts audio inside a real gesture, so wake it on the first
+  // touch or click anywhere on the page, then keep it awake on every later one
+  const wakeAudio = () => Sfx.unlock();
+  ['touchstart', 'touchend', 'pointerdown', 'mousedown', 'click', 'keydown'].forEach((ev) =>
+    document.addEventListener(ev, wakeAudio, { capture: true, passive: true })
+  );
+  const keepAudio = () => Sfx.wake();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) keepAudio();
+  });
+  window.addEventListener('pageshow', keepAudio);
+  window.addEventListener('focus', keepAudio);
 
   /* ----------------------------------------------------- canvas/view */
   const canvas = document.getElementById('game');
@@ -1738,6 +1793,18 @@
       }
     }
 
+    // up in the air, or inside the bubble, coins lift up to him instead of
+    // sliding underneath, so a power-up never costs him the payout
+    if (puActive('fly') || puActive('shield')) {
+      const ky = 1 - Math.exp(-6 * dt);
+      const liftX = puActive('fly') ? 1.5 : 1.15;
+      for (const c of G.coinsArr) {
+        if (c.taken || c.z < -1.6 || c.z > 8) continue;
+        if (Math.abs(P.x - c.x) > liftX) continue;
+        c.y = lerp(c.y, P.y + 0.85, ky);
+      }
+    }
+
     // double coins keeps a little gold trail on him
     if (puActive('double') && Math.random() < 0.35) {
       addParticle(P.x + rand(-0.35, 0.35), rand(0.3, 1.9), rand(-0.3, 0.3),
@@ -1773,8 +1840,10 @@
       const c = G.coinsArr[i];
       if (c.taken) continue;
       if (c.z > 1.15 || c.z < -1.15) continue;
-      if (Math.abs(P.x - c.x) > 0.8) continue;
-      if (Math.abs(c.y - (P.y + 0.85)) > 1.1) continue;
+      const liftX = puActive('fly') ? 1.1 : 0.8;
+      const liftY = puActive('fly') ? 1.5 : puActive('shield') ? 1.35 : 1.1;
+      if (Math.abs(P.x - c.x) > liftX) continue;
+      if (Math.abs(c.y - (P.y + 0.85)) > liftY) continue;
       c.taken = true;
       G.coins += puActive('double') ? 2 : 1;
       Sfx.coin();
@@ -3953,7 +4022,7 @@
     lastCoins: -1,
     init() {
       const ids = [
-        'scoreValue', 'coinValue', 'muteBtn', 'hud', 'menuScreen', 'playBtn',
+        'scoreValue', 'coinValue', 'muteBtn', 'menuSound', 'hud', 'menuScreen', 'playBtn',
         'menuBest', 'pauseScreen', 'resumeBtn', 'quitBtn', 'overScreen',
         'overScore', 'overBest', 'overCoins', 'recordTag', 'againBtn',
         'menuBtn', 'toast', 'overBadge', 'overWallet',
@@ -4014,14 +4083,16 @@
         e.preventDefault();
         goMenu();
       });
-      this.el.muteBtn.addEventListener('click', (e) => {
+      const toggleMute = (e) => {
         e.preventDefault();
         e.stopPropagation();
         Sfx.unlock();
         Sfx.setMuted(!Sfx.muted);
         this.syncMute();
         this.toast(Sfx.muted ? 'الصوت مقفول' : 'الصوت شغال');
-      });
+      };
+      this.el.muteBtn.addEventListener('click', toggleMute);
+      if (this.el.menuSound) this.el.menuSound.addEventListener('click', toggleMute);
 
       this.el.shopBtn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -4042,8 +4113,12 @@
       this.el.menuBest.textContent = fmt(G.best);
     },
     syncMute() {
-      this.el.muteBtn.classList.toggle('muted', Sfx.muted);
-      this.el.muteBtn.setAttribute('aria-pressed', Sfx.muted ? 'true' : 'false');
+      [this.el.muteBtn, this.el.menuSound].forEach((btn) => {
+        if (!btn) return;
+        btn.classList.toggle('muted', Sfx.muted);
+        btn.setAttribute('aria-pressed', Sfx.muted ? 'true' : 'false');
+        btn.setAttribute('aria-label', Sfx.muted ? 'الصوت مقفول' : 'الصوت شغال');
+      });
     },
     syncChars() {
       if (this.el.barName) this.el.barName.textContent = activeChar.name;
@@ -4585,6 +4660,17 @@
     },
     clearPu() {
       clearPowers();
+    },
+    get audio() {
+      return {
+        state: Sfx.ctx ? Sfx.ctx.state : null,
+        primed: !!Sfx._primed,
+        muted: Sfx.muted,
+      };
+    },
+    wakeAudio() {
+      Sfx.wake();
+      return this.audio;
     },
     clearWorld() {
       G.obstacles.length = 0;

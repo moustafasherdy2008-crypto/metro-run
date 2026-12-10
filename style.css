@@ -278,6 +278,47 @@ body {
   display: block;
 }
 
+/* muted has to be unmistakable at a glance */
+.icon-btn.muted {
+  background: rgba(232, 73, 42, 0.26);
+  border-color: rgba(255, 132, 100, 0.75);
+  color: #ffb3a0;
+  box-shadow: 0 0 0 2px rgba(232, 73, 42, 0.18), 0 6px 16px rgba(0, 0, 0, 0.32);
+}
+
+.menu-card {
+  position: relative;
+}
+
+/* the sound switch also lives on the start screen, where he actually is between runs */
+.icon-btn.menu-sound {
+  position: absolute;
+  inset-inline-start: 6px;
+  top: 6px;
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+
+.icon-btn.menu-sound svg {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-btn.muted::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -1px;
+  top: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e8492a;
+  box-shadow: 0 0 0 2px rgba(8, 11, 24, 0.9);
+}
+
 /* ------------------------------------------------------------ screens */
 .screen {
   position: fixed;
