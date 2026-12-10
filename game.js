@@ -1005,6 +1005,9 @@
     }
     const finalScore = G.score;
     const finalCoins = G.coins;
+    const earned = finalCoins + Math.floor(G.dist / 5);
+    G.earned = earned;
+    setWallet(wallet() + earned);
     let record = false;
     if (finalScore > G.best) {
       G.best = finalScore;
@@ -1020,7 +1023,7 @@
     const token = G.runToken;
     setTimeout(() => {
       if (G.runToken !== token) return;
-      UI.showOver(finalScore, finalCoins, record);
+      UI.showOver(finalScore, finalCoins, record, earned);
     }, 640);
   }
 
@@ -1765,6 +1768,7 @@
     {
       id: 'sami',
       name: 'سامي',
+      price: 0,
       top: '#ff6a3d', topD: '#cf421c', topL: '#ff9068',
       pant: '#3b4f8c', pantD: '#293a6c',
       skin: '#f3c49b', skinD: '#dda57a', skinL: '#e9b78c',
@@ -1772,12 +1776,13 @@
       hair: '#2b1e16',
       head: 'cap', cap: '#22304e', capD: '#1a2540',
       shoe: '#f8faff', shoeD: '#c9d1e0',
-      gear: 'pack',
+      gear: 'pack', lower: 'pants',
       torso: 1, legW: 0.17, armW: 0.108, shoulder: 0.205, hipX: 0.12,
     },
     {
       id: 'samia',
       name: 'سامية',
+      price: 0,
       top: '#e8467c', topD: '#b02c5b', topL: '#ff86ac',
       pant: '#3b3568', pantD: '#2a2750',
       skin: '#f6cba4', skinD: '#e0ad83', skinL: '#f0bd94',
@@ -1785,8 +1790,52 @@
       hair: '#241a15',
       head: 'pony', tie: '#2fd0b4',
       shoe: '#ffffff', shoeD: '#d7d9e8',
-      gear: 'belt',
+      gear: 'belt', lower: 'pants',
       torso: 0.88, legW: 0.148, armW: 0.096, shoulder: 0.182, hipX: 0.107,
+    },
+    {
+      id: 'samida',
+      name: 'صميدة',
+      price: 300,
+      top: '#7ec242', topD: '#4d8c1c', topL: '#a6dd6c',
+      pant: '#f0a92b', pantD: '#c07f14',
+      skin: '#8d5a3b', skinD: '#6f452c', skinL: '#a06b48',
+      pack: '#ffd166', packD: '#c99a2c',
+      hair: '#22150f',
+      head: 'afro', tie: '#ffd166',
+      shoe: '#f8faff', shoeD: '#c9d1e0',
+      gear: 'none', lower: 'wide',
+      torso: 1.02, legW: 0.225, armW: 0.112, shoulder: 0.208, hipX: 0.122,
+    },
+    {
+      id: 'abdeen',
+      name: 'عابدين',
+      price: 500,
+      top: '#efe6d2', topD: '#cdc0a4', topL: '#fbf6ea',
+      pant: '#efe6d2', pantD: '#cdc0a4',
+      skirt: '#efe6d2', skirtD: '#d6c9ac',
+      skin: '#c98f5f', skinD: '#a06f45', skinL: '#d9a072',
+      hair: '#1b1512',
+      head: 'tarboosh', cap: '#b3242a', capD: '#7d161b', tie: '#141018',
+      shoe: '#4a3324', shoeD: '#2e2016',
+      gear: 'vest', vest: '#2f3450', vestD: '#1c2038',
+      lower: 'robe',
+      torso: 1.07, legW: 0.17, armW: 0.112, shoulder: 0.218, hipX: 0.121,
+    },
+    {
+      id: 'hanim',
+      name: 'الفت هانم',
+      price: 700,
+      top: '#2f6b6b', topD: '#1d4b4b', topL: '#3f8787',
+      pant: '#2f6b6b', pantD: '#1d4b4b',
+      skirt: '#2f6b6b', skirtD: '#1d4b4b',
+      skin: '#f0c39c', skinD: '#d9a67c', skinL: '#f7d3b1',
+      pack: '#d8b45a', packD: '#a5832f',
+      hair: '#2a1c16',
+      head: 'hanim', cap: '#c9a24a', capD: '#9c7a2c', tie: '#efe3c8',
+      shoe: '#8a2f3f', shoeD: '#631f2c',
+      gear: 'bag', lower: 'dress',
+      torso: 0.86, legW: 0.145, armW: 0.094, shoulder: 0.18, hipX: 0.104,
     },
   ];
 
@@ -1798,10 +1847,43 @@
     return CHARS[0];
   }
 
+  /* ---- coin wallet + unlocked characters (saved on the device) ---- */
+  function wallet() {
+    const v = LS.get('metro.wallet', 0);
+    return typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0;
+  }
+
+  function setWallet(v) {
+    const val = Math.max(0, Math.floor(v || 0));
+    LS.set('metro.wallet', val);
+    if (typeof UI !== 'undefined' && UI.syncWallet) UI.syncWallet();
+    return val;
+  }
+
+  function ownedList() {
+    const out = [];
+    for (let i = 0; i < CHARS.length; i++) if (CHARS[i].price === 0) out.push(CHARS[i].id);
+    const saved = LS.get('metro.owned', null);
+    if (Array.isArray(saved)) {
+      for (let i = 0; i < saved.length; i++) {
+        const id = saved[i];
+        if (typeof id === 'string' && out.indexOf(id) < 0 && charById(id) !== CHARS[0]) out.push(id);
+      }
+    }
+    return out;
+  }
+
+  function isOwned(id) {
+    return ownedList().indexOf(id) >= 0;
+  }
+
   function setChar(id, persist) {
-    activeChar = charById(id);
+    const c = charById(id);
+    if (!isOwned(c.id)) return activeChar; // a locked character can never be equipped
+    activeChar = c;
     if (persist !== false) LS.set('metro.char', activeChar.id);
     if (typeof UI !== 'undefined' && UI.syncChars) UI.syncChars();
+    return activeChar;
   }
 
   function drawPreview(cv, ch, phase) {
@@ -1911,24 +1993,13 @@
     g.lineCap = 'round';
     g.lineJoin = 'round';
 
-    /* ---------------- legs ---------------- */
+    /* ---------------- legs / lower garment ---------------- */
     const liftL = air ? 0.46 : Math.max(0, sw) * 0.18;
     const liftR = air ? 0.32 : Math.max(0, -sw) * 0.18;
 
-    const drawLeg = (x, lift, col, shoeCol) => {
-      const hipY = -0.82;
-      const footY = -Math.max(0.045, lift);
-      const midY = (hipY + footY) / 2;
-      g.strokeStyle = col;
-      g.lineWidth = c.legW;
-      g.beginPath();
-      g.moveTo(x, hipY);
-      g.quadraticCurveTo(x * (air ? 1.75 : 1.14), midY, x * (air ? 1.1 : 1.02), footY);
-      g.stroke();
-
-      // shoe
+    const drawShoe = (x, footY, shoeCol) => {
       g.save();
-      g.translate(x * 1.02, footY);
+      g.translate(x, footY);
       g.fillStyle = shoeCol;
       rrPath(-0.085, -0.045, 0.17, 0.095, 0.045);
       g.fill();
@@ -1941,8 +2012,64 @@
       g.restore();
     };
 
-    drawLeg(-c.hipX, liftL * 0.55, PANT_D, c.shoeD);
-    drawLeg(c.hipX, liftR, PANT, c.shoe);
+    const drawLeg = (x, lift, col, shoeCol) => {
+      const hipY = -0.82;
+      const footY = -Math.max(0.045, lift);
+      const midY = (hipY + footY) / 2;
+      g.strokeStyle = col;
+      g.lineWidth = c.legW;
+      g.beginPath();
+      g.moveTo(x, hipY);
+      g.quadraticCurveTo(x * (air ? 1.75 : 1.14), midY, x * (air ? 1.1 : 1.02), footY);
+      g.stroke();
+      drawShoe(x * 1.02, footY, shoeCol);
+    };
+
+    if (c.lower === 'robe' || c.lower === 'dress') {
+      const robe = c.lower === 'robe';
+      const hem = robe ? -0.145 : -0.35;
+      const flare = robe ? 0.29 : 0.3;
+      const waist = robe ? 0.205 : 0.185;
+      const sway = Math.sin(ph) * 0.017;
+      const gg = g.createLinearGradient(-flare * TW, -0.95, flare * TW, hem);
+      gg.addColorStop(0, c.skirtD || c.pantD);
+      gg.addColorStop(0.5, c.skirt || c.pant);
+      gg.addColorStop(1, c.skirtD || c.pantD);
+      g.beginPath();
+      g.moveTo(-waist * TW, -0.97);
+      g.lineTo(waist * TW, -0.97);
+      g.quadraticCurveTo((waist + 0.03) * TW, -0.62, flare * TW + sway, hem);
+      g.lineTo(-flare * TW + sway, hem);
+      g.quadraticCurveTo(-(waist + 0.03) * TW, -0.62, -waist * TW, -0.97);
+      g.closePath();
+      g.fillStyle = gg;
+      g.fill();
+      // hem band + centre fold
+      g.fillStyle = 'rgba(0,0,0,0.15)';
+      rrPath(-flare * TW + sway, hem - 0.05, flare * 2 * TW, 0.05, 0.024);
+      g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.14)';
+      g.lineWidth = 0.013;
+      g.beginPath();
+      g.moveTo(sway * 0.5, -0.9);
+      g.lineTo(sway, hem + 0.03);
+      g.stroke();
+      if (!robe) {
+        g.strokeStyle = c.skinD;
+        g.lineWidth = c.legW * 0.92;
+        g.beginPath();
+        g.moveTo(-c.hipX, hem + 0.03);
+        g.lineTo(-c.hipX * 1.02, -Math.max(0.05, liftL * 0.55));
+        g.moveTo(c.hipX, hem + 0.03);
+        g.lineTo(c.hipX * 1.02, -Math.max(0.05, liftR * 0.55));
+        g.stroke();
+      }
+      drawShoe(-c.hipX * 1.02, -Math.max(0.05, liftL * 0.55), c.shoeD);
+      drawShoe(c.hipX * 1.02, -Math.max(0.05, liftR * 0.55), c.shoe);
+    } else {
+      drawLeg(-c.hipX, liftL * 0.55, PANT_D, c.shoeD);
+      drawLeg(c.hipX, liftR, PANT, c.shoe);
+    }
 
     /* ---------------- torso ---------------- */
     const tg = g.createLinearGradient(-0.26 * TW, -1.38, 0.24 * TW, -0.78);
@@ -1987,7 +2114,58 @@
     drawArm(c.shoulder, 1, HOOD);
 
     /* ---------------- gear ---------------- */
-    if (c.gear === 'pack') {
+    if (c.gear === 'none') {
+      // plain top, no bag: the silhouette comes from the garment
+    } else if (c.gear === 'vest') {
+      // dark waistcoat over a galabeya, sash across the back
+      const vg = g.createLinearGradient(-0.24, -1.34, 0.24, -0.84);
+      vg.addColorStop(0, c.vestD);
+      vg.addColorStop(0.55, c.vest);
+      vg.addColorStop(1, c.vestD);
+      g.fillStyle = vg;
+      g.beginPath();
+      g.moveTo(-0.2 * TW, -1.35);
+      g.quadraticCurveTo(-0.238 * TW, -1.08, -0.176 * TW, -0.84);
+      g.lineTo(-0.024, -0.84);
+      g.lineTo(-0.032, -1.37);
+      g.closePath();
+      g.fill();
+      g.beginPath();
+      g.moveTo(0.2 * TW, -1.35);
+      g.quadraticCurveTo(0.238 * TW, -1.08, 0.176 * TW, -0.84);
+      g.lineTo(0.024, -0.84);
+      g.lineTo(0.032, -1.37);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = '#8f2a35';
+      g.lineWidth = 0.052;
+      g.beginPath();
+      g.moveTo(-0.205 * TW, -0.905);
+      g.lineTo(0.205 * TW, -0.905);
+      g.stroke();
+    } else if (c.gear === 'bag') {
+      // gold clasp bag on a strap + a cream shawl over the shoulders
+      g.strokeStyle = '#c9a24a';
+      g.lineWidth = 0.022;
+      g.beginPath();
+      g.moveTo(-0.17, -1.33);
+      g.quadraticCurveTo(-0.265, -1.05, -0.222, -0.94);
+      g.stroke();
+      g.fillStyle = c.pack;
+      rrPath(-0.278, -0.995, 0.118, 0.104, 0.032);
+      g.fill();
+      g.fillStyle = c.packD;
+      rrPath(-0.278, -0.995, 0.118, 0.026, 0.013);
+      g.fill();
+      g.fillStyle = 'rgba(232,220,192,0.94)';
+      g.beginPath();
+      g.moveTo(-0.238 * TW, -1.36);
+      g.quadraticCurveTo(0, -1.275, 0.238 * TW, -1.36);
+      g.quadraticCurveTo(0.17 * TW, -1.19, 0, -1.21);
+      g.quadraticCurveTo(-0.17 * TW, -1.19, -0.238 * TW, -1.36);
+      g.closePath();
+      g.fill();
+    } else if (c.gear === 'pack') {
       const pg = g.createLinearGradient(-0.16, -1.3, 0.16, -0.9);
       pg.addColorStop(0, '#3fe0bf');
       pg.addColorStop(1, PACK_D);
@@ -2091,6 +2269,114 @@
       g.fillStyle = c.tie || PACK;
       rrPath(-0.046, -1.672, 0.092, 0.042, 0.021);
       g.fill();
+    } else if (c.head === 'afro') {
+      // big curly volume: the widest silhouette of the cast
+      g.fillStyle = HAIR;
+      const curls = [
+        [0, -1.6, 0.152], [-0.148, -1.6, 0.086], [0.148, -1.6, 0.086],
+        [-0.104, -1.712, 0.088], [0.104, -1.712, 0.088], [0, -1.75, 0.09],
+        [-0.168, -1.486, 0.078], [0.168, -1.486, 0.078],
+        [-0.132, -1.408, 0.062], [0.132, -1.408, 0.062],
+      ];
+      for (let i = 0; i < curls.length; i++) {
+        g.beginPath();
+        g.arc(curls[i][0], curls[i][1], curls[i][2], 0, TAU);
+        g.fill();
+      }
+      // highlight on the crown
+      g.fillStyle = 'rgba(255,255,255,0.10)';
+      g.beginPath();
+      g.arc(-0.045, -1.7, 0.07, 0, TAU);
+      g.fill();
+      // headband
+      g.fillStyle = c.tie || '#ffd166';
+      rrPath(-0.128, -1.632, 0.256, 0.05, 0.025);
+      g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.18)';
+      rrPath(-0.128, -1.6, 0.256, 0.018, 0.009);
+      g.fill();
+    } else if (c.head === 'tarboosh') {
+      // close-cropped hair, then a red tarboosh with a black tassel
+      g.fillStyle = HAIR;
+      g.beginPath();
+      g.arc(0, -1.555, 0.142, 0, TAU);
+      g.fill();
+      g.fillStyle = c.skinL;
+      g.beginPath();
+      g.arc(-0.14, -1.55, 0.027, 0, TAU);
+      g.arc(0.14, -1.55, 0.027, 0, TAU);
+      g.fill();
+      const tbg = g.createLinearGradient(-0.13, -1.88, 0.13, -1.6);
+      tbg.addColorStop(0, '#d8483f');
+      tbg.addColorStop(0.55, c.cap);
+      tbg.addColorStop(1, c.capD);
+      g.fillStyle = tbg;
+      g.beginPath();
+      g.moveTo(-0.128, -1.618);
+      g.lineTo(0.128, -1.618);
+      g.lineTo(0.108, -1.86);
+      g.quadraticCurveTo(0, -1.902, -0.108, -1.86);
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.2)';
+      rrPath(-0.128, -1.64, 0.256, 0.028, 0.013);
+      g.fill();
+      // tassel swinging with the stride
+      const tw = Math.sin(ph * 0.9) * 0.018;
+      g.strokeStyle = '#151018';
+      g.lineWidth = 0.017;
+      g.beginPath();
+      g.moveTo(0.015, -1.888);
+      g.quadraticCurveTo(0.105, -1.905 + tw, 0.14, -1.838 + tw);
+      g.stroke();
+      g.fillStyle = '#151018';
+      g.beginPath();
+      g.arc(0.142, -1.828 + tw, 0.028, 0, TAU);
+      g.fill();
+    } else if (c.head === 'hanim') {
+      // elegant tarha: smooth wrap, gold band, drape over the shoulders
+      g.fillStyle = HAIR;
+      g.beginPath();
+      g.arc(0, -1.555, 0.14, 0, TAU);
+      g.fill();
+      g.fillStyle = 'rgba(239,227,200,0.96)';
+      g.beginPath();
+      g.moveTo(-0.168, -1.62);
+      g.quadraticCurveTo(-0.176, -1.40, -0.132, -1.30);
+      g.lineTo(0.132, -1.30);
+      g.quadraticCurveTo(0.176, -1.40, 0.168, -1.62);
+      g.closePath();
+      g.fill();
+      const hg = g.createLinearGradient(-0.16, -1.73, 0.16, -1.5);
+      hg.addColorStop(0, '#f6eed9');
+      hg.addColorStop(0.55, c.tie);
+      hg.addColorStop(1, '#ded0ae');
+      g.fillStyle = hg;
+      g.beginPath();
+      g.ellipse(0, -1.578, 0.172, 0.178, 0, Math.PI * 0.84, Math.PI * 2.16);
+      g.closePath();
+      g.fill();
+      // gold band + jewel
+      g.fillStyle = c.cap;
+      rrPath(-0.172, -1.638, 0.344, 0.032, 0.016);
+      g.fill();
+      g.fillStyle = '#b8342c';
+      g.beginPath();
+      g.arc(0, -1.622, 0.024, 0, TAU);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.5)';
+      g.beginPath();
+      g.arc(-0.007, -1.629, 0.008, 0, TAU);
+      g.fill();
+      // drape folds
+      g.strokeStyle = 'rgba(255,255,255,0.35)';
+      g.lineWidth = 0.012;
+      g.beginPath();
+      g.moveTo(-0.09, -1.34);
+      g.quadraticCurveTo(-0.1, -1.44, -0.086, -1.5);
+      g.moveTo(0.09, -1.34);
+      g.quadraticCurveTo(0.1, -1.44, 0.086, -1.5);
+      g.stroke();
     } else {
       // hair (back of the head)
       g.fillStyle = HAIR;
@@ -2261,7 +2547,9 @@
         'scoreValue', 'coinValue', 'muteBtn', 'hud', 'menuScreen', 'playBtn',
         'menuBest', 'pauseScreen', 'resumeBtn', 'quitBtn', 'overScreen',
         'overScore', 'overBest', 'overCoins', 'recordTag', 'againBtn',
-        'menuBtn', 'toast', 'overBadge',
+        'menuBtn', 'toast', 'overBadge', 'overWallet',
+        'shopBtn', 'barName', 'barCoins', 'shopScreen', 'shopGrid',
+        'shopCoins', 'shopBack',
       ];
       ids.forEach((id) => (this.el[id] = document.getElementById(id)));
 
@@ -2294,23 +2582,22 @@
         this.toast(Sfx.muted ? 'الصوت مقفول' : 'الصوت شغال');
       });
 
-      this.pickBtns = Array.prototype.slice.call(document.querySelectorAll('.pick-btn'));
-      this.pickBtns.forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          Sfx.unlock();
-          const id = btn.getAttribute('data-char');
-          if (activeChar.id !== id) {
-            setChar(id);
-            Sfx.coin();
-          }
-          this.syncChars();
-        });
+      this.el.shopBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        Sfx.unlock();
+        this.showShop();
+      });
+      this.el.shopBack.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.showMenu();
       });
 
+      this.buildShop();
       this.syncMute();
       this.syncChars();
+      this.syncWallet();
       this.el.menuBest.textContent = fmt(G.best);
     },
     syncMute() {
@@ -2318,29 +2605,150 @@
       this.el.muteBtn.setAttribute('aria-pressed', Sfx.muted ? 'true' : 'false');
     },
     syncChars() {
-      if (!this.pickBtns || !this.pickBtns.length) return;
-      for (let i = 0; i < this.pickBtns.length; i++) {
-        const btn = this.pickBtns[i];
-        const on = btn.getAttribute('data-char') === activeChar.id;
-        btn.classList.toggle('is-on', on);
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
+      if (this.el.barName) this.el.barName.textContent = activeChar.name;
       this.tickPreviews(0.35);
     },
+    syncWallet() {
+      const b = fmt(wallet());
+      if (this.el.barCoins) this.el.barCoins.textContent = b;
+      if (this.el.shopCoins) this.el.shopCoins.textContent = b;
+      if (this.el.overWallet) this.el.overWallet.textContent = b;
+    },
     tickPreviews(t) {
-      if (!this.pickBtns || !this.pickBtns.length) return;
-      for (let i = 0; i < this.pickBtns.length; i++) {
-        const btn = this.pickBtns[i];
-        const cv = btn.querySelector('canvas');
-        if (!cv || !btn.offsetParent) continue;
-        drawPreview(cv, charById(btn.getAttribute('data-char')), t * 9 + i * 0.7);
+      const nodes = document.querySelectorAll('.pv');
+      for (let i = 0; i < nodes.length; i++) {
+        const cv = nodes[i];
+        const host = cv.closest('[data-char]') || cv.parentNode;
+        if (!cv || !host || !host.offsetParent) continue;
+        const id = host.getAttribute('data-char') || activeChar.id;
+        drawPreview(cv, charById(id), t * 9 + i * 0.7);
       }
+    },
+    buildShop() {
+      const grid = this.el.shopGrid;
+      if (!grid) return;
+      grid.innerHTML = '';
+      this.cards = [];
+      for (let i = 0; i < CHARS.length; i++) {
+        const c = CHARS[i];
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'shop-card';
+        card.setAttribute('data-char', c.id);
+        const cv = document.createElement('canvas');
+        cv.className = 'cv pv';
+        cv.setAttribute('aria-hidden', 'true');
+        const nm = document.createElement('span');
+        nm.className = 'nm';
+        nm.textContent = c.name;
+        const pr = document.createElement('span');
+        pr.className = 'pr';
+        const ic = document.createElement('span');
+        ic.className = 'coin-ico';
+        ic.setAttribute('aria-hidden', 'true');
+        ic.appendChild(document.createElement('i'));
+        const amt = document.createElement('span');
+        amt.className = 'amt';
+        pr.appendChild(ic);
+        pr.appendChild(amt);
+        card.appendChild(cv);
+        card.appendChild(nm);
+        card.appendChild(pr);
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          Sfx.unlock();
+          this.onCard(c);
+        });
+        grid.appendChild(card);
+        this.cards.push({ ch: c, el: card, amt: amt });
+      }
+      this.syncShop();
+    },
+    syncShop() {
+      if (!this.cards) return;
+      const owned = ownedList();
+      const bal = wallet();
+      for (let i = 0; i < this.cards.length; i++) {
+        const k = this.cards[i];
+        const c = k.ch;
+        const has = owned.indexOf(c.id) >= 0;
+        const sel = activeChar.id === c.id;
+        k.el.classList.toggle('owned', has);
+        k.el.classList.toggle('locked', !has);
+        k.el.classList.toggle('sel', sel && has);
+        k.el.classList.remove('confirm');
+        if (has) {
+          k.amt.textContent = sel ? 'مختارة' : 'مملوكة';
+          k.el.querySelector('.pr').classList.remove('short');
+        } else {
+          k.amt.textContent = fmt(c.price);
+          k.el.querySelector('.pr').classList.toggle('short', bal < c.price);
+        }
+      }
+      if (this.el.shopCoins) this.el.shopCoins.textContent = fmt(bal);
+    },
+    onCard(c) {
+      const bal = wallet();
+      const has = isOwned(c.id);
+      if (has) {
+        if (activeChar.id !== c.id) {
+          setChar(c.id);
+          Sfx.coin();
+          this.toast(c.name + ' اتلبست');
+        }
+        this.syncChars();
+        this.syncShop();
+        return;
+      }
+      const k = this.cards ? this.cards.find((x) => x.ch.id === c.id) : null;
+      if (bal < c.price) {
+        Sfx.crash();
+        this.toast('ناقصك ' + fmt(c.price - bal) + ' عملة');
+        if (k) {
+          k.el.classList.remove('confirm');
+          k.el.querySelector('.pr').classList.add('short');
+        }
+        return;
+      }
+      if (this._buyId !== c.id) {
+        this._buyId = c.id;
+        clearTimeout(this._buyT);
+        this._buyT = setTimeout(() => {
+          this._buyId = null;
+          this.syncShop();
+        }, 3200);
+        if (k) {
+          k.amt.textContent = 'تأكيد؟';
+          k.el.classList.add('confirm');
+        }
+        Sfx.lane();
+        return;
+      }
+      this._buyId = null;
+      clearTimeout(this._buyT);
+      const owned = ownedList();
+      owned.push(c.id);
+      LS.set('metro.owned', owned);
+      setWallet(bal - c.price);
+      setChar(c.id);
+      Sfx.fanfare();
+      this.toast('مبروك! ' + c.name + ' اتفتحت');
+      this.syncChars();
+      this.syncShop();
+      this.syncWallet();
+    },
+    showShop() {
+      this.el.shopScreen.classList.add('show');
+      this.syncWallet();
+      this.syncShop();
+      this.tickPreviews(0.4);
     },
     hud(on) {
       this.el.hud.classList.toggle('on', !!on);
     },
     hideAll() {
-      ['menuScreen', 'pauseScreen', 'overScreen'].forEach((k) =>
+      ['menuScreen', 'pauseScreen', 'overScreen', 'shopScreen'].forEach((k) =>
         this.el[k].classList.remove('show')
       );
     },
@@ -2348,15 +2756,18 @@
       this.hideAll();
       this.el.menuBest.textContent = fmt(G.best);
       this.el.menuScreen.classList.add('show');
+      this.syncChars();
+      this.syncWallet();
       this.hud(false);
     },
     showPause() {
       this.el.pauseScreen.classList.add('show');
     },
-    showOver(score, coins, record) {
+    showOver(score, coins, record, earned) {
       this.el.overScore.textContent = fmt(score);
       this.el.overBest.textContent = fmt(G.best);
-      this.el.overCoins.textContent = fmt(coins);
+      this.el.overCoins.textContent = '+' + fmt(earned == null ? coins : earned);
+      this.syncWallet();
       this.el.overBadge.textContent = 'خبطت!';
       this.el.recordTag.hidden = !record;
       this.el.overScreen.classList.add('show');
@@ -2614,6 +3025,33 @@
     },
     envs: ENVS.map((e) => e.id),
     chars: CHARS.map((c) => c.id),
+    get wallet() {
+      return wallet();
+    },
+    get owned() {
+      return ownedList();
+    },
+    setWallet: setWallet,
+    buy(id) {
+      const c = charById(id);
+      const owned = ownedList();
+      if (owned.indexOf(c.id) >= 0) return owned;
+      if (wallet() < c.price) return owned;
+      owned.push(c.id);
+      LS.set('metro.owned', owned);
+      setWallet(wallet() - c.price);
+      return ownedList();
+    },
+    shop() {
+      UI.showShop();
+    },
+    shopCards() {
+      return Array.prototype.map.call(document.querySelectorAll('.shop-card'), (n) => ({
+        id: n.getAttribute('data-char'),
+        text: n.textContent.trim(),
+        cls: n.className,
+      }));
+    },
     get char() {
       return activeChar.id;
     },

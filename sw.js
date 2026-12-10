@@ -1,12 +1,12 @@
 /* جري المترو — offline cache */
-const CACHE = 'metro-run-v4';
+const CACHE = 'metro-run-v5';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './game.js',
   './manifest.webmanifest',
-  './img/logo-full.jpg',
+  './img/logo.jpg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

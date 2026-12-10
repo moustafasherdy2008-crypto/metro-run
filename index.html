@@ -18,7 +18,11 @@
 <body>
 
 <div class="splash" id="splash" aria-hidden="true">
-  <img src="img/logo-full.jpg" alt="" width="720" height="720" decoding="async" />
+  <img class="splash-logo" src="img/logo.jpg" alt="جري المترو" width="1024" height="1024" decoding="async" />
+  <div class="splash-foot">
+    <p class="credit" dir="ltr">created by مصطفي هاني شردي</p>
+    <p class="dua">لا تنسونا في الدعاء</p>
+  </div>
 </div>
 
 <canvas id="game" aria-hidden="true"></canvas>
@@ -52,21 +56,18 @@
 <div class="screen show" id="menuScreen">
   <div class="card menu-card">
     <div class="hero">
-      <img src="img/logo-full.jpg" alt="جري المترو" width="720" height="720" />
+      <img src="img/logo.jpg" alt="جري المترو" width="1024" height="1024" />
     </div>
     <h1 class="sr-only">جري المترو</h1>
+    <p class="credit" dir="ltr">created by مصطفي هاني شردي</p>
+    <p class="dua">لا تنسونا في الدعاء</p>
     <p class="tag">اجري في المحطة، اجمع العملات، وابعد عن القطرات</p>
 
-    <div class="pick" role="group" aria-label="اختار الشخصية">
-      <button class="pick-btn" type="button" data-char="sami" aria-pressed="false">
-        <canvas class="pick-cv" aria-hidden="true"></canvas>
-        <span class="pick-name">سامي</span>
-      </button>
-      <button class="pick-btn" type="button" data-char="samia" aria-pressed="false">
-        <canvas class="pick-cv" aria-hidden="true"></canvas>
-        <span class="pick-name">سامية</span>
-      </button>
-    </div>
+    <button class="char-bar" id="shopBtn" type="button">
+      <canvas class="bar-cv pv" aria-hidden="true"></canvas>
+      <span class="bar-txt"><b id="barName">سامي</b><i>متجر الشخصيات</i></span>
+      <span class="bar-coins"><span class="coin-ico" aria-hidden="true"><i></i></span><span id="barCoins">0</span></span>
+    </button>
 
     <div class="best-row">
       <span class="best-label">أفضل نتيجة</span>
@@ -86,6 +87,21 @@
         <svg viewBox="0 0 24 24"><path d="M12 5v13M12 18l-4-4M12 18l4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </span>اسحب لتحت عشان تنزلق</li>
     </ul>
+  </div>
+</div>
+
+<!-- ================= SHOP ================= -->
+<div class="screen" id="shopScreen">
+  <div class="shop-wrap">
+    <div class="shop-head">
+      <button class="icon-btn shop-back" id="shopBack" type="button" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2>متجر الشخصيات</h2>
+      <div class="wallet"><span class="coin-ico" aria-hidden="true"><i></i></span><span id="shopCoins">0</span></div>
+    </div>
+    <div class="shop-grid" id="shopGrid"></div>
+    <p class="shop-note">اجمع العملات في كل جولة عشان تفتح شخصيات جديدة</p>
   </div>
 </div>
 
@@ -116,6 +132,8 @@
         <span class="stat-value" id="overCoins">0</span>
       </div>
     </div>
+
+    <div class="wallet-row">رصيدك <b id="overWallet">0</b> <span class="coin-ico" aria-hidden="true"><i></i></span></div>
 
     <div class="record" id="recordTag" hidden>رقم قياسي جديد</div>
 

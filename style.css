@@ -226,22 +226,23 @@ body {
 
 /* artwork hero on the menu card */
 .hero {
+  position: relative;
   width: 100%;
-  height: clamp(168px, 31vh, 284px);
-  margin: 0 0 6px;
-  border-radius: 22px;
-  background: #0a1727;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 16px 36px rgba(0, 0, 0, 0.35);
+  height: clamp(148px, 26vh, 228px);
+  margin: 0 0 2px;
 }
 
 .hero img {
-  width: 100%;
+  position: absolute;
+  inset: 0;
+  margin: auto;
   height: 100%;
+  width: auto;
+  max-width: 100%;
   object-fit: contain;
   display: block;
+  border-radius: 16px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
 }
 
 .sr-only {
@@ -256,14 +257,35 @@ body {
   border: 0;
 }
 
-/* branded splash */
+/* ------------------------------------------------ credit + duaa line */
+.credit {
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: #93a0bc;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.dua {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  color: rgba(255, 195, 61, 0.88);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* branded splash — calm, one centred logo, quiet line at the bottom */
 .splash {
   position: fixed;
   inset: 0;
   z-index: 30;
   display: grid;
   place-items: center;
-  background: #0a1727;
+  background: radial-gradient(120% 90% at 50% 30%, #0e1c30 0%, #0a1727 55%, #060d18 100%);
   opacity: 1;
   transition: opacity 0.45s ease;
 }
@@ -273,30 +295,53 @@ body {
   pointer-events: none;
 }
 
-.splash img {
-  width: min(92vw, 440px);
+.splash-logo {
+  width: min(74vw, 344px);
   height: auto;
   display: block;
-  animation: splashIn 0.65s cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
+  border-radius: 6px;
+  animation: splashIn 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
 }
 
-.splash::after {
-  content: "";
+.splash-foot {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(10, 23, 39, 0) 42%,
-    rgba(10, 23, 39, 0.75) 62%,
-    #0a1727 76%
-  );
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 30px);
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  animation: fadeUp 0.6s ease 0.4s both;
+}
+
+.splash .credit {
+  margin: 0;
+  font-size: 12.5px;
+  color: #9fb0cf;
+  letter-spacing: 0.4px;
+}
+
+.splash .dua {
+  margin: 0;
+  font-size: 13.5px;
+  color: #ffc33d;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes splashIn {
   from {
-    transform: scale(0.9);
-    opacity: 0.35;
+    transform: scale(0.92);
+    opacity: 0.3;
   }
   to {
     transform: scale(1);
@@ -311,7 +356,8 @@ body {
 }
 
 h1 {
-  font-size: 33px;
+  text-align: center;
+  font-size: 31px;
   font-weight: 800;
   letter-spacing: -0.3px;
   line-height: 1.2;
@@ -426,66 +472,221 @@ h2 {
   height: 19px;
 }
 
-/* -------------------------------------------------- character pick */
-.pick {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 14px 0 0;
-}
-
-.pick-btn {
-  position: relative;
-  display: block;
-  padding: 7px 8px 5px;
+/* ------------------------------------------------ character bar + shop */
+.char-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 6px 12px 6px 6px;
   border: 0;
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
   font-family: inherit;
+  text-align: start;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.24s ease, background 0.24s ease;
+  transition: transform 0.14s ease, box-shadow 0.2s ease;
 }
 
-.pick-btn:active {
+.char-bar:active {
+  transform: scale(0.985);
+}
+
+.bar-cv {
+  flex: none;
+  width: 42px;
+  height: 50px;
+  display: block;
+}
+
+.bar-txt {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.bar-txt b {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #eef1f9;
+}
+
+.bar-txt i {
+  font-style: normal;
+  font-size: 11px;
+  color: #93a0bc;
+}
+
+.bar-coins,
+.wallet {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  background: rgba(255, 195, 61, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 195, 61, 0.26);
+}
+
+.wallet {
+  padding: 7px 13px;
+  font-size: 14.5px;
+}
+
+#shopScreen {
+  background: radial-gradient(120% 80% at 50% 0%, rgba(17, 25, 46, 0.995), rgba(6, 9, 18, 0.995) 78%);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+.shop-wrap {
+  width: min(100%, 460px);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-height: 0;
+}
+
+.shop-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+.shop-head h2 {
+  flex: 1;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.shop-back {
+  position: static;
+  flex: none;
+}
+
+.shop-back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 2px 6px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shop-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 9px 8px 10px;
+  border: 0;
+  border-radius: 20px;
+  font-family: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.018));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.075);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.shop-card:active {
   transform: scale(0.975);
 }
 
-.pick-btn.is-on {
-  background: linear-gradient(180deg, rgba(255, 196, 90, 0.16), rgba(232, 73, 42, 0.07));
-  box-shadow: inset 0 0 0 1.5px rgba(255, 196, 90, 0.72), 0 10px 24px rgba(240, 110, 40, 0.16);
-}
-
-.pick-btn.is-on::after {
-  content: "";
-  position: absolute;
-  top: 8px;
-  inset-inline-start: 8px;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #ffd45e, #f5911f);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
-}
-
-.pick-cv {
-  display: block;
+.shop-card .cv {
   width: 100%;
-  height: clamp(74px, 12vh, 96px);
+  height: clamp(80px, 14vh, 100px);
+  display: block;
 }
 
-.pick-name {
-  display: block;
-  margin-top: 1px;
+.shop-card .nm {
   font-size: 14px;
   font-weight: 800;
-  color: #c3ccdf;
+  color: #eef1f9;
   letter-spacing: 0.2px;
-  transition: color 0.24s ease;
 }
 
-.pick-btn.is-on .pick-name {
+.shop-card .pr {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--gold);
+  min-height: 18px;
+}
+
+.shop-card.owned .pr {
+  color: #6fe0b8;
+}
+
+.shop-card.owned .pr .coin-ico {
+  display: none;
+}
+
+.shop-card.locked .cv,
+.shop-card.locked .nm {
+  opacity: 0.5;
+}
+
+.shop-card.locked .pr.short {
+  color: #e8756a;
+}
+
+.shop-card.sel {
+  background: linear-gradient(180deg, rgba(255, 196, 90, 0.15), rgba(232, 73, 42, 0.06));
+  box-shadow: inset 0 0 0 1.5px rgba(255, 196, 90, 0.7), 0 10px 24px rgba(240, 110, 40, 0.16);
+}
+
+.shop-card.sel .pr {
+  color: var(--gold);
+}
+
+.shop-card.confirm {
+  box-shadow: inset 0 0 0 1.5px rgba(111, 224, 184, 0.8);
+}
+
+.shop-card.confirm .pr {
+  color: #6fe0b8;
+}
+
+.shop-note {
+  font-size: 11.5px;
+  color: #8b97b2;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.wallet-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--ink-dim);
+}
+
+.wallet-row b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ------------------------------------------------------- game over */
